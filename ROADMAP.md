@@ -13,14 +13,14 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
   - Instalación global de agentes y skill.
   - Proyecto convertido en plugin `equipo-modelos` + marketplace `claude-skills` (D-7).
 - Publicado: https://github.com/Danoob0/claude-skills (público, rama `main`).
-- En curso: instalar el plugin desde GitHub y probarlo.
+- Plugin instalado en este PC desde el marketplace; copias globales sueltas eliminadas (D-9).
+- En curso: probar los agentes y `/map` desde el plugin en una sesión nueva.
 
 ## Contexto técnico
 - Stack: archivos Markdown con frontmatter para los agentes y skills de Claude Code. Entorno Windows 11 + PowerShell.
 - Estructura:
   - `.claude-plugin/plugin.json` y `marketplace.json`: manifiesto del plugin y del marketplace (plugin en la raíz, `source: "./"`).
   - `agents/`, `skills/map/`: contenido del plugin (fuente de verdad).
-  - `C:\Users\dania\.claude\agents\` y `skills\map\`: copias globales locales de este PC; retirar al instalar el plugin.
 - Cómo usar:
   - `claude --agent lider-proyecto` para que el líder dirija la sesión.
   - `/map` para crear o actualizar el ROADMAP.
@@ -36,6 +36,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 | D-6 | 2026-11-25 | Borrada la copia de proyecto de los agentes; solo existe la global | Evitar dos versiones divergentes (la de proyecto tendría prioridad) | Mantener ambas copias |
 | D-7 | 2026-11-25 | Distribuir agentes y `/map` como plugin en un repo de GitHub que también es marketplace | Usarlos en otros ordenadores y en Claude Code web | Copiar `~/.claude` a mano; commitear `.claude/` en cada proyecto |
 | D-8 | 2026-11-25 | Repo público `Danoob0/claude-skills` | Instalar sin autenticación en cualquier máquina y en la web | Repo privado |
+| D-9 | 2026-11-25 | Borradas las copias de `~/.claude/agents` y `~/.claude/skills/map`; solo queda el plugin | Evitar agentes y `/map` duplicados | Mantener copias sueltas |
 
 ## Alternativas descartadas
 - Agentes/skills en el chat de claude.ai: no es posible, porque `.claude/agents` y las skills solo existen en Claude Code. Alternativa manual: un Proyecto en claude.ai y elegir el modelo a mano (D-4).
@@ -44,7 +45,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - [x] Instalar Git y GitHub CLI; `git init` y primer commit.
 - [x] Crear el repo público en GitHub y hacer push.
 - [ ] Decidir qué hacer con `CLAUDE-SMC_LOG200.md` (otro proyecto; excluido del commit).
-- [ ] Instalar el plugin en este PC y borrar las copias de `C:\Users\dania\.claude` (evitar duplicados).
+- [x] Instalar el plugin en este PC y borrar las copias globales sueltas.
 - [ ] Probar `claude --agent lider-proyecto` en una sesión nueva.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
 
@@ -56,3 +57,4 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - 2026-11-25: Borrada la copia de proyecto de los agentes (D-6).
 - 2026-11-25: Creado el plugin `equipo-modelos` y su marketplace (D-7).
 - 2026-11-25: Repo git inicializado y publicado en GitHub como público (D-8).
+- 2026-11-25: Plugin instalado en este PC; copias globales borradas (D-9).
