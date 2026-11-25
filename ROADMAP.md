@@ -47,7 +47,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - [x] Crear el repo público en GitHub y hacer push.
 - [ ] Decidir qué hacer con `CLAUDE-SMC_LOG200.md` (otro proyecto; excluido del commit).
 - [x] Instalar el plugin en este PC y borrar las copias globales sueltas.
-- [ ] Publicar la v1.1.0 (push) y actualizar el plugin (`/plugin marketplace update claude-skills`).
+- [x] Publicar la v1.1.0 y actualizar el plugin. Aprendido: hay que actualizar el marketplace **y** el plugin (`/plugin update`), y abrir una sesión nueva.
 - [ ] Ejecutar un primer `/scan skills` y revisar los resultados.
 - [ ] Probar `claude --agent lider-proyecto` en una sesión nueva.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
