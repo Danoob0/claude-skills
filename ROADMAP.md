@@ -22,8 +22,8 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
   - `.claude-plugin/plugin.json` y `marketplace.json`: manifiesto del plugin y del marketplace (plugin en la raíz, `source: "./"`).
   - `agents/`, `skills/map/`: contenido del plugin (fuente de verdad).
 - Cómo usar:
-  - `claude --agent lider-proyecto` para que el líder dirija la sesión.
-  - `/map` para crear o actualizar el ROADMAP.
+  - `claude --agent equipo-modelos:lider-proyecto` para que el líder dirija la sesión.
+  - `/map` (o `/equipo-modelos:map`) para crear o actualizar el ROADMAP; `/scan skills` para auditar extensiones.
 
 ## Decisiones tomadas
 | ID | Fecha | Decisión | Motivo | Alternativas evaluadas |
@@ -49,7 +49,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - [x] Decidir qué hacer con `CLAUDE-SMC_LOG200.md`: movido a `E:\SMC_LOG200\` (D-11).
 - [x] Instalar el plugin en este PC y borrar las copias globales sueltas.
 - [x] Publicar la v1.1.0 y actualizar el plugin. Aprendido: hay que actualizar el marketplace **y** el plugin (`/plugin update`), y abrir una sesión nueva.
-- [ ] Ejecutar un primer `/scan skills` y revisar los resultados.
+- [x] Primer `/scan skills`: 0 críticos/altos, 2 medios (browser-use `@latest`, find-skills `-y`), 3 bajos. Informe en `~/.claude/scan-reports/2026-11-25.md`. browser-use se mantiene por decisión del usuario.
 - [ ] Probar `claude --agent lider-proyecto` en una sesión nueva.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
 
@@ -64,3 +64,4 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - 2026-11-25: Plugin instalado en este PC; copias globales borradas (D-9).
 - 2026-11-25: Añadida la skill `/scan skills` (D-10), v1.1.0.
 - 2026-11-25: Proyecto SMC LOG-200 movido a `E:\SMC_LOG200\` (D-11).
+- 2026-11-25: Primer `/scan skills` ejecutado; sin riesgos críticos.
