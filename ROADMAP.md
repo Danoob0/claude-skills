@@ -1,0 +1,53 @@
+# ROADMAP — Claude Skills
+
+_Última actualización: 2026-11-25_
+
+## Objetivo
+Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es asignar a cada tarea el modelo adecuado según su dificultad y llevar el seguimiento de cada proyecto con poco gasto de tokens.
+
+## Estado actual
+- Fase: desarrollo
+- Hecho:
+  - Agentes `explorador`, `implementador` y `lider-proyecto`.
+  - Skill `/map`.
+  - Instalación global de agentes y skill.
+  - Proyecto convertido en plugin `equipo-modelos` + marketplace `claude-skills` (D-7).
+- En curso: subir el repositorio a GitHub (falta instalar Git en este PC).
+
+## Contexto técnico
+- Stack: archivos Markdown con frontmatter para los agentes y skills de Claude Code. Entorno Windows 11 + PowerShell.
+- Estructura:
+  - `.claude-plugin/plugin.json` y `marketplace.json`: manifiesto del plugin y del marketplace (plugin en la raíz, `source: "./"`).
+  - `agents/`, `skills/map/`: contenido del plugin (fuente de verdad).
+  - `C:\Users\dania\.claude\agents\` y `skills\map\`: copias globales locales de este PC; retirar al instalar el plugin.
+- Cómo usar:
+  - `claude --agent lider-proyecto` para que el líder dirija la sesión.
+  - `/map` para crear o actualizar el ROADMAP.
+
+## Decisiones tomadas
+| ID | Fecha | Decisión | Motivo | Alternativas evaluadas |
+|---|---|---|---|---|
+| D-1 | 2026-11-25 | Reparto por modelo: Haiku lee y explora (`explorador`), Sonnet implementa (`implementador`), Opus coordina y revisa (`lider-proyecto`) | No gastar el modelo más caro en leer documentos | Usar Opus para todo |
+| D-2 | 2026-11-25 | `explorador` es solo lectura (Read, Glob, Grep, WebFetch, WebSearch) | Evitar cambios accidentales del modelo barato | Darle todas las herramientas |
+| D-3 | 2026-11-25 | El líder conserva `Read`; no leer documentos es una instrucción, no un bloqueo | Necesita revisar diffs concretos | Quitarle `Read` |
+| D-4 | 2026-11-25 | Agentes instalados a nivel de usuario (`~/.claude/agents/`) | Disponibles en todos los proyectos | Solo a nivel de proyecto |
+| D-5 | 2026-11-25 | Skill `/map` global: ROADMAP.md en la raíz, cargado vía `@ROADMAP.md` en el CLAUDE.md del proyecto, autoactivada en proyectos grandes | Leer solo el roadmap en lugar de re-explorar | Generarlo solo a mano |
+| D-6 | 2026-11-25 | Borrada la copia de proyecto de los agentes; solo existe la global | Evitar dos versiones divergentes (la de proyecto tendría prioridad) | Mantener ambas copias |
+| D-7 | 2026-11-25 | Distribuir agentes y `/map` como plugin en un repo de GitHub que también es marketplace | Usarlos en otros ordenadores y en Claude Code web | Copiar `~/.claude` a mano; commitear `.claude/` en cada proyecto |
+
+## Alternativas descartadas
+- Agentes/skills en el chat de claude.ai: no es posible, porque `.claude/agents` y las skills solo existen en Claude Code. Alternativa manual: un Proyecto en claude.ai y elegir el modelo a mano (D-4).
+
+## Próximos pasos
+- [ ] Instalar Git, `git init`, crear repo en GitHub y hacer push.
+- [ ] Instalar el plugin en este PC y borrar las copias de `C:\Users\dania\.claude` (evitar duplicados).
+- [ ] Probar `claude --agent lider-proyecto` en una sesión nueva.
+- [ ] Verificar que `/map` se autoactiva en un proyecto grande.
+
+## Preguntas abiertas
+- ¿Repo público o privado? (privado exige acceso de GitHub en cada máquina/sesión web).
+
+## Historial
+- 2026-11-25: Creados los 3 agentes y copiados a nivel global; creada la skill `/map`; generado este ROADMAP.
+- 2026-11-25: Borrada la copia de proyecto de los agentes (D-6).
+- 2026-11-25: Creado el plugin `equipo-modelos` y su marketplace (D-7).

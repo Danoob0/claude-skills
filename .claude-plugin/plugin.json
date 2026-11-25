@@ -1,0 +1,6 @@
+{
+  "name": "equipo-modelos",
+  "version": "1.0.0",
+  "description": "Equipo de agentes por nivel de dificultad (explorador Haiku, implementador Sonnet, líder Opus) y la skill /map para llevar un ROADMAP.md del proyecto.",
+  "keywords": ["agents", "subagents", "roadmap", "haiku", "sonnet", "opus"]
+}
