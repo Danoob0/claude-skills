@@ -12,7 +12,8 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
   - Skill `/map`.
   - Instalación global de agentes y skill.
   - Proyecto convertido en plugin `equipo-modelos` + marketplace `claude-skills` (D-7).
-- En curso: subir el repositorio a GitHub (repo git local creado, rama `main`; falta `gh auth login`).
+- Publicado: https://github.com/Danoob0/claude-skills (público, rama `main`).
+- En curso: instalar el plugin desde GitHub y probarlo.
 
 ## Contexto técnico
 - Stack: archivos Markdown con frontmatter para los agentes y skills de Claude Code. Entorno Windows 11 + PowerShell.
@@ -34,22 +35,24 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 | D-5 | 2026-11-25 | Skill `/map` global: ROADMAP.md en la raíz, cargado vía `@ROADMAP.md` en el CLAUDE.md del proyecto, autoactivada en proyectos grandes | Leer solo el roadmap en lugar de re-explorar | Generarlo solo a mano |
 | D-6 | 2026-11-25 | Borrada la copia de proyecto de los agentes; solo existe la global | Evitar dos versiones divergentes (la de proyecto tendría prioridad) | Mantener ambas copias |
 | D-7 | 2026-11-25 | Distribuir agentes y `/map` como plugin en un repo de GitHub que también es marketplace | Usarlos en otros ordenadores y en Claude Code web | Copiar `~/.claude` a mano; commitear `.claude/` en cada proyecto |
+| D-8 | 2026-11-25 | Repo público `Danoob0/claude-skills` | Instalar sin autenticación en cualquier máquina y en la web | Repo privado |
 
 ## Alternativas descartadas
 - Agentes/skills en el chat de claude.ai: no es posible, porque `.claude/agents` y las skills solo existen en Claude Code. Alternativa manual: un Proyecto en claude.ai y elegir el modelo a mano (D-4).
 
 ## Próximos pasos
 - [x] Instalar Git y GitHub CLI; `git init` y primer commit.
-- [ ] Iniciar sesión en GitHub (`gh auth login`), crear el repo y hacer push.
+- [x] Crear el repo público en GitHub y hacer push.
 - [ ] Decidir qué hacer con `CLAUDE-SMC_LOG200.md` (otro proyecto; excluido del commit).
 - [ ] Instalar el plugin en este PC y borrar las copias de `C:\Users\dania\.claude` (evitar duplicados).
 - [ ] Probar `claude --agent lider-proyecto` en una sesión nueva.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
 
 ## Preguntas abiertas
-- ¿Repo público o privado? (privado exige acceso de GitHub en cada máquina/sesión web).
+- Ninguna.
 
 ## Historial
 - 2026-11-25: Creados los 3 agentes y copiados a nivel global; creada la skill `/map`; generado este ROADMAP.
 - 2026-11-25: Borrada la copia de proyecto de los agentes (D-6).
 - 2026-11-25: Creado el plugin `equipo-modelos` y su marketplace (D-7).
+- 2026-11-25: Repo git inicializado y publicado en GitHub como público (D-8).

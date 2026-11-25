@@ -14,7 +14,7 @@ Plugin de Claude Code que asigna cada tarea al modelo adecuado según su dificul
 Dentro de Claude Code:
 
 ```
-/plugin marketplace add <usuario>/<repositorio>
+/plugin marketplace add Danoob0/claude-skills
 /plugin install equipo-modelos@claude-skills
 ```
 
@@ -30,7 +30,7 @@ Las sesiones web solo ven el repositorio del proyecto. Para usar el plugin allí
 ```json
 {
   "extraKnownMarketplaces": {
-    "claude-skills": { "source": { "source": "github", "repo": "<usuario>/<repositorio>" } }
+    "claude-skills": { "source": { "source": "github", "repo": "Danoob0/claude-skills" } }
   },
   "enabledPlugins": { "equipo-modelos@claude-skills": true }
 }
