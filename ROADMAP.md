@@ -12,7 +12,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
   - Skill `/map`.
   - Instalación global de agentes y skill.
   - Proyecto convertido en plugin `equipo-modelos` + marketplace `claude-skills` (D-7).
-- En curso: subir el repositorio a GitHub (falta instalar Git en este PC).
+- En curso: subir el repositorio a GitHub (repo git local creado, rama `main`; falta `gh auth login`).
 
 ## Contexto técnico
 - Stack: archivos Markdown con frontmatter para los agentes y skills de Claude Code. Entorno Windows 11 + PowerShell.
@@ -39,7 +39,9 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - Agentes/skills en el chat de claude.ai: no es posible, porque `.claude/agents` y las skills solo existen en Claude Code. Alternativa manual: un Proyecto en claude.ai y elegir el modelo a mano (D-4).
 
 ## Próximos pasos
-- [ ] Instalar Git, `git init`, crear repo en GitHub y hacer push.
+- [x] Instalar Git y GitHub CLI; `git init` y primer commit.
+- [ ] Iniciar sesión en GitHub (`gh auth login`), crear el repo y hacer push.
+- [ ] Decidir qué hacer con `CLAUDE-SMC_LOG200.md` (otro proyecto; excluido del commit).
 - [ ] Instalar el plugin en este PC y borrar las copias de `C:\Users\dania\.claude` (evitar duplicados).
 - [ ] Probar `claude --agent lider-proyecto` en una sesión nueva.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
