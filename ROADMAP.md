@@ -38,6 +38,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 | D-8 | 2026-11-25 | Repo público `Danoob0/claude-skills` | Instalar sin autenticación en cualquier máquina y en la web | Repo privado |
 | D-9 | 2026-11-25 | Borradas las copias de `~/.claude/agents` y `~/.claude/skills/map`; solo queda el plugin | Evitar agentes y `/map` duplicados | Mantener copias sueltas |
 | D-10 | 2026-11-25 | Skill `/scan skills` (v1.1.0): auditoría estática de solo lectura de skills, agentes, plugins, hooks, MCP y permisos; patrones en `skills/scan/references/patrones.md`; informe en `~/.claude/scan-reports/` | Detectar extensiones maliciosas, sobre todo las no oficiales | Usar solo un antivirus; escanear ejecutando el código |
+| D-11 | 2026-11-25 | El proyecto SMC LOG-200 pasa a su propia carpeta `E:\SMC_LOG200\`, con CLAUDE.md y ROADMAP propios | No mezclar proyectos ni publicarlo en el repo público | Dejarlo aquí excluido del commit |
 
 ## Alternativas descartadas
 - Agentes/skills en el chat de claude.ai: no es posible, porque `.claude/agents` y las skills solo existen en Claude Code. Alternativa manual: un Proyecto en claude.ai y elegir el modelo a mano (D-4).
@@ -45,7 +46,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 ## Próximos pasos
 - [x] Instalar Git y GitHub CLI; `git init` y primer commit.
 - [x] Crear el repo público en GitHub y hacer push.
-- [ ] Decidir qué hacer con `CLAUDE-SMC_LOG200.md` (otro proyecto; excluido del commit).
+- [x] Decidir qué hacer con `CLAUDE-SMC_LOG200.md`: movido a `E:\SMC_LOG200\` (D-11).
 - [x] Instalar el plugin en este PC y borrar las copias globales sueltas.
 - [x] Publicar la v1.1.0 y actualizar el plugin. Aprendido: hay que actualizar el marketplace **y** el plugin (`/plugin update`), y abrir una sesión nueva.
 - [ ] Ejecutar un primer `/scan skills` y revisar los resultados.
@@ -62,3 +63,4 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - 2026-11-25: Repo git inicializado y publicado en GitHub como público (D-8).
 - 2026-11-25: Plugin instalado en este PC; copias globales borradas (D-9).
 - 2026-11-25: Añadida la skill `/scan skills` (D-10), v1.1.0.
+- 2026-11-25: Proyecto SMC LOG-200 movido a `E:\SMC_LOG200\` (D-11).
