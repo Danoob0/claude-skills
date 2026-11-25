@@ -9,6 +9,7 @@ Plugin de Claude Code que asigna cada tarea al modelo adecuado según su dificul
 | `agents/implementador.md` | Sonnet | Implementa cambios y ejecuta pruebas |
 | `agents/lider-proyecto.md` | Opus | Divide, delega y revisa |
 | `skills/map/` | — | `/map`: crea o actualiza `ROADMAP.md` y lo conecta al `CLAUDE.md` del proyecto |
+| `skills/scan/` | — | `/scan skills`: auditoría de solo lectura de skills, agentes, plugins, hooks, MCP y permisos; busca malware, inyección de instrucciones, exfiltración y ejecución sin permiso, con énfasis en extensiones no oficiales. Guarda el informe en `~/.claude/scan-reports/` |
 
 ## Instalación (en cualquier ordenador)
 Dentro de Claude Code:
