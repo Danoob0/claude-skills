@@ -62,7 +62,8 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - [x] Revisar skills duplicadas entre plugins y dejar un único dueño por tarea (D-12 a D-16).
 - [ ] En claude.ai (ajustes de plugins): desinstalar `audit-suite`; desactivar `productivity`, `humanizer` y `taste-skill`. Aprendido: no están en `~/.claude/settings.json`; llegan sincronizados desde la cuenta, así que se quitan allí.
 - [x] Subir la rama a `main` (fast-forward hasta `6517259`).
-- [ ] Actualizar el plugin a la v1.2.0 (`/plugin marketplace update claude-skills` y `/plugin update equipo-modelos`); sigue en la 1.1.0. Después, sesión nueva y comprobar `/map check` y las reglas 7 y 8 del líder.
+- [x] Plugin `equipo-modelos` reinstalado en la v1.2.0. Aprendido: el CLI no está en el PATH; el de la app de escritorio está en `%LOCALAPPDATA%\Claude-Data\...\claude-code\<versión>\claude.exe` y acepta `plugin marketplace update` / `plugin install`.
+- [ ] Sesión nueva: comprobar `/map check`, las reglas 7 y 8 del líder y que los 4 duplicados ya no cargan.
 
 ## Preguntas abiertas
 - ¿Aceptar las recomendaciones de la evaluación del 2026-11-26? Propuesta: OmniRoute no; Graphify solo por proyecto en repos grandes; Agent Skills no (sus 4 skills útiles se solapan con superpowers y `/map`).
