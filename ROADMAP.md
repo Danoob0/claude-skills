@@ -1,6 +1,6 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-11-25_
+_Última actualización: 2026-11-26_
 
 ## Objetivo
 Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es asignar a cada tarea el modelo adecuado según su dificultad y llevar el seguimiento de cada proyecto con poco gasto de tokens.
@@ -52,9 +52,11 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - [x] Primer `/scan skills`: 0 críticos/altos, 2 medios (browser-use `@latest`, find-skills `-y`), 3 bajos. Informe en `~/.claude/scan-reports/2026-11-25.md`. browser-use se mantiene por decisión del usuario.
 - [ ] Probar `claude --agent lider-proyecto` en una sesión nueva.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
+- [ ] Decidir sobre OmniRoute, Graphify y Agent Skills (ver Preguntas abiertas).
+- [ ] Revisar skills duplicadas entre plugins (superpowers, audit-suite, comandos integrados) y dejar un único dueño por tarea.
 
 ## Preguntas abiertas
-- Ninguna.
+- ¿Aceptar las recomendaciones de `docs/evaluaciones/2026-11-26-omniroute-graphify-agent-skills.md`? Propuesta: OmniRoute no; Graphify solo por proyecto en repos grandes; Agent Skills no entero (como mucho copiar 2-3 skills a `equipo-modelos`).
 
 ## Historial
 - 2026-11-25: Creados los 3 agentes y copiados a nivel global; creada la skill `/map`; generado este ROADMAP.
@@ -65,3 +67,4 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - 2026-11-25: Añadida la skill `/scan skills` (D-10), v1.1.0.
 - 2026-11-25: Proyecto SMC LOG-200 movido a `E:\SMC_LOG200\` (D-11).
 - 2026-11-25: Primer `/scan skills` ejecutado; sin riesgos críticos.
+- 2026-11-26: Evaluados OmniRoute, Graphify y Agent Skills (auditoría estática con `/scan`); informe en `docs/evaluaciones/`.
