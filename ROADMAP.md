@@ -60,8 +60,9 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
 - [ ] Decidir sobre OmniRoute, Graphify y Agent Skills (ver Preguntas abiertas).
 - [x] Revisar skills duplicadas entre plugins y dejar un único dueño por tarea (D-12 a D-16).
-- [ ] En el PC (`/plugin`) y en claude.ai: desinstalar `audit-suite`; desactivar `productivity`, `humanizer` y `taste-skill`.
-- [ ] Subir el commit pendiente y actualizar el plugin a la v1.2.0 (`/plugin update`), con una sesión nueva después.
+- [ ] En claude.ai (ajustes de plugins): desinstalar `audit-suite`; desactivar `productivity`, `humanizer` y `taste-skill`. Aprendido: no están en `~/.claude/settings.json`; llegan sincronizados desde la cuenta, así que se quitan allí.
+- [x] Subir la rama a `main` (fast-forward hasta `6517259`).
+- [ ] Actualizar el plugin a la v1.2.0 (`/plugin marketplace update claude-skills` y `/plugin update equipo-modelos`); sigue en la 1.1.0. Después, sesión nueva y comprobar `/map check` y las reglas 7 y 8 del líder.
 
 ## Preguntas abiertas
 - ¿Aceptar las recomendaciones de la evaluación del 2026-11-26? Propuesta: OmniRoute no; Graphify solo por proyecto en repos grandes; Agent Skills no (sus 4 skills útiles se solapan con superpowers y `/map`).
@@ -79,3 +80,4 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - 2026-11-26: Revisión de skills duplicadas (D-12 a D-16); `lider-proyecto` v1.2.0 con revisión por tarea.
 - 2026-11-26: `/map` gana el paso 5, revisión de desfase con el código (`/map check`), en la v1.2.0.
 - 2026-11-26: Borrado `docs/` y quitadas del ROADMAP las rutas del PC y el nombre del proyecto privado (D-17).
+- 2026-11-26: Rama de la sesión en la nube fusionada en `main` y subida; pendiente actualizar el plugin y quitar los duplicados en claude.ai.
