@@ -23,7 +23,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
   - `agents/`, `skills/map/`: contenido del plugin (fuente de verdad).
 - Cómo usar:
   - `claude --agent equipo-modelos:lider-proyecto` para que el líder dirija la sesión.
-  - `/map` (o `/equipo-modelos:map`) para crear o actualizar el ROADMAP; `/scan skills` para auditar extensiones.
+  - `/map` (o `/equipo-modelos:map`) para crear o actualizar el ROADMAP; `/map check` para detectar desfase entre el ROADMAP y el código; `/scan skills` para auditar extensiones.
 
 ## Decisiones tomadas
 | ID | Fecha | Decisión | Motivo | Alternativas evaluadas |
@@ -76,3 +76,4 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - 2026-11-25: Primer `/scan skills` ejecutado; sin riesgos críticos.
 - 2026-11-26: Evaluados OmniRoute, Graphify y Agent Skills (auditoría estática con `/scan`); informe en `docs/evaluaciones/`.
 - 2026-11-26: Revisión de skills duplicadas (D-12 a D-16); `lider-proyecto` v1.2.0 con revisión por tarea.
+- 2026-11-26: `/map` gana el paso 5, revisión de desfase con el código (`/map check`), en la v1.2.0.

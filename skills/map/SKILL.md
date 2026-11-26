@@ -1,7 +1,7 @@
 ---
 name: map
 description: Crea o actualiza ROADMAP.md, el registro del proyecto con las decisiones tomadas y evaluadas, el estado actual y los próximos pasos, y lo carga en el contexto del proyecto para no tener que releer el código en cada sesión. Úsala cuando el usuario escriba /map. Úsala también AUTOMÁTICAMENTE, sin que la pidan, cuando el proyecto no tenga ROADMAP.md y sea lo bastante grande para que releerlo sea caro (más de ~40 archivos de código o documentación, varias sesiones de trabajo sobre él, o una conversación con varias decisiones de diseño), y cada vez que se tome, cambie o descarte una decisión en un proyecto que ya tiene ROADMAP.md.
-argument-hint: "[nota opcional: decisión o novedad a registrar]"
+argument-hint: "[check | nota opcional: decisión o novedad a registrar]"
 ---
 
 # /map: ROADMAP del proyecto
@@ -36,6 +36,11 @@ El objetivo es **ahorrar tiempo y tokens**: ROADMAP.md es la memoria del proyect
    - Añade una línea al **Historial**.
 3. Edita con cambios puntuales (Edit). No reescribas el archivo entero.
 4. Comprueba que la conexión con CLAUDE.md sigue en pie (sección C).
+5. **Comprueba si la documentación sigue al día con el código** (solo con `/map check`, o si han pasado más de ~20 commits desde la última actualización):
+   - Lista con `git log --since=<Última actualización> --name-only` los archivos que han cambiado desde la fecha del ROADMAP.
+   - Contrasta esos cambios con **Contexto técnico** y **Estado actual**: rutas, comandos, stack y archivos que ya no existen o no se mencionan.
+   - Si hay que leer más de unos pocos archivos, delega la comparación en `explorador` (Haiku) y pídele solo las discrepancias, con `archivo:línea`.
+   - Corrige las discrepancias con cambios puntuales y apunta en el **Historial** «Revisión de desfase: n correcciones». No reescribas las decisiones: si el código contradice una, llévala a **Preguntas abiertas**.
 
 ### C) Conectar el ROADMAP al contexto del proyecto
 Para que se cargue en cada sesión sin tener que pedirlo, el `CLAUDE.md` de la raíz del proyecto debe contener este bloque. Añádelo si falta y no lo dupliques si ya está. Si no existe `CLAUDE.md`, créalo solo con este bloque:
