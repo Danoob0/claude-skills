@@ -1,14 +1,14 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-11-27 · commit de33dd5_
+_Última actualización: 2026-11-27 · commit 99e6e99_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión en curso: **v1.3.0** (sin publicar).
-- Publicado: https://github.com/Danoob0/claude-skills (público, `main`), instalado en este PC en la v1.2.0.
-- En curso: publicar la v1.3.0, actualizar el plugin y probar `/lider` en una sesión nueva.
+- Fase: desarrollo. Versión publicada: **v1.3.0**.
+- Publicado: https://github.com/Danoob0/claude-skills (público, `main`), instalado en este PC en la v1.3.0.
+- En curso: nada; pendientes en Próximos pasos.
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
@@ -44,7 +44,6 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
-- [ ] Publicar la v1.3.0, actualizar el plugin y probar `/lider` en una sesión nueva.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
 - [ ] Decidir sobre OmniRoute, Graphify y Agent Skills (ver Preguntas abiertas).
 
@@ -61,7 +60,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 ## Historial
 - 2026-11-25: Agentes, `/map`, plugin y repo público (D-1 a D-9); `/scan skills` v1.1.0 (D-10) y primer escaneo sin riesgos críticos.
 - 2026-11-26: Limpieza de duplicados (D-12 a D-16); v1.2.0 con revisión por tarea y `/map check`; datos del PC fuera del repo (D-17).
-- 2026-11-27: `/lider` (D-18); v1.3.0 del equipo y de `/map` (D-19, D-20).
+- 2026-11-27: `/lider` (D-18); v1.3.0 del equipo y de `/map` (D-19, D-20); v1.3.0 publicada e instalada, `/lider` probado en sesión nueva (implementador `DONE` → revisor ✅).
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.
