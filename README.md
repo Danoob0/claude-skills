@@ -6,8 +6,9 @@ Plugin de Claude Code que asigna cada tarea al modelo adecuado según su dificul
 | Componente | Modelo | Función |
 |---|---|---|
 | `agents/explorador.md` | Haiku | Lectura y búsqueda; solo lectura |
-| `agents/implementador.md` | Sonnet | Implementa cambios y ejecuta pruebas |
-| `agents/lider-proyecto.md` | Opus | Divide, delega y revisa |
+| `agents/implementador.md` | Sonnet | Implementa, verifica y responde con un estado (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED) |
+| `agents/revisor.md` | Sonnet | Revisa cada tarea: cumple el encargo y hallazgos Crítico/Importante/Menor; solo lectura |
+| `agents/lider-proyecto.md` | Opus | Divide, delega y decide con los veredictos del revisor |
 | `skills/lider/` | El de la sesión | `/lider`: activa en la sesión actual las reglas de `agents/lider-proyecto.md`; solo se activa si lo escribes tú |
 | `skills/map/` | — | `/map`: crea o actualiza `ROADMAP.md` y lo conecta al `CLAUDE.md` del proyecto |
 | `skills/scan/` | — | `/scan skills`: auditoría de solo lectura de skills, agentes, plugins, hooks, MCP y permisos; busca malware, inyección de instrucciones, exfiltración y ejecución sin permiso, con énfasis en extensiones no oficiales. Guarda el informe en `~/.claude/scan-reports/` |

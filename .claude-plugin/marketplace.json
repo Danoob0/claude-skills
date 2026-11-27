@@ -8,7 +8,7 @@
       "name": "equipo-modelos",
       "source": "./",
       "description": "Agentes explorador (Haiku), implementador (Sonnet) y líder (Opus), más /map (ROADMAP del proyecto) y /scan skills (auditoría de seguridad).",
-      "version": "1.2.0"
+      "version": "1.3.0"
     }
   ]
 }

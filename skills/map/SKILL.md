@@ -21,8 +21,8 @@ El objetivo es **ahorrar tiempo y tokens**: ROADMAP.md es la memoria del proyect
 1. **Reúne el contexto de la forma más barata posible.** Por orden de preferencia:
    - Lo que ya se ha hablado en la conversación.
    - `README`, `CLAUDE.md`, el manifiesto del proyecto (`package.json`, `pyproject.toml`, etc.) y `git log --oneline -30` si hay repositorio.
-   - Si hace falta recorrer muchos archivos, delega la lectura en el subagente `explorador` (Haiku). Pídele un resumen con: propósito, estructura, stack, estado y decisiones visibles en el código. No leas tú el proyecto entero.
-2. **Escribe ROADMAP.md con la plantilla de abajo.** Pon solo hechos confirmados. Lo que deduzcas va marcado como `(supuesto)`.
+   - Si hace falta recorrer muchos archivos, delega la lectura en el subagente `equipo-modelos:explorador` (Haiku). Pídele un resumen con: propósito, estructura, stack, estado y decisiones visibles en el código. No leas tú el proyecto entero.
+2. **Escribe ROADMAP.md con la plantilla de abajo.** Pon solo hechos confirmados. Lo que deduzcas va marcado como `(supuesto)`. Aplica la regla de privacidad (ver **Mantenerlo barato y seguro**).
 3. **Conéctalo al contexto del proyecto** (ver la sección C).
 4. **Avisa al usuario** en 1-2 líneas de que se ha creado y qué contiene.
 
@@ -32,14 +32,16 @@ El objetivo es **ahorrar tiempo y tokens**: ROADMAP.md es la memoria del proyect
    - Una decisión nueva va a **Decisiones tomadas**, con fecha, motivo y alternativas.
    - Una opción evaluada que no se eligió va a **Alternativas descartadas**, con el motivo.
    - Una decisión que cambia no se borra: se marca `~~antigua~~ → sustituida por D-n` y se añade la nueva.
-   - Actualiza **Estado actual**, **Próximos pasos** y **Preguntas abiertas**.
-   - Añade una línea al **Historial**.
-3. Edita con cambios puntuales (Edit). No reescribas el archivo entero.
+   - Actualiza **Estado actual** y **Preguntas abiertas**.
+   - Un paso completado **sale** de **Próximos pasos** y queda como una línea en el **Historial**. No acumules casillas `[x]`.
+   - Algo aprendido que no se deduce del código (una trampa, un comando raro, un orden de pasos obligatorio) va a **Lecciones**, que nunca se archiva.
+   - El **Historial** recoge hechos, no repite decisiones: si el hecho es una decisión, basta con citarla, `(D-n)`.
+3. Edita con cambios puntuales (Edit). No reescribas el archivo entero. Actualiza la cabecera con la fecha y el commit actual (`git rev-parse --short HEAD`).
 4. Comprueba que la conexión con CLAUDE.md sigue en pie (sección C).
-5. **Comprueba si la documentación sigue al día con el código** (solo con `/map check`, o si han pasado más de ~20 commits desde la última actualización):
-   - Lista con `git log --since=<Última actualización> --name-only` los archivos que han cambiado desde la fecha del ROADMAP.
-   - Contrasta esos cambios con **Contexto técnico** y **Estado actual**: rutas, comandos, stack y archivos que ya no existen o no se mencionan.
-   - Si hay que leer más de unos pocos archivos, delega la comparación en `explorador` (Haiku) y pídele solo las discrepancias, con `archivo:línea`.
+5. **Comprueba si la documentación sigue al día con el código** (con `/map check`, o si han pasado más de ~20 commits desde el de la cabecera):
+   - Lista con `git diff --name-only <commit de la cabecera>..HEAD` los archivos que han cambiado. Si la cabecera no tiene commit, usa `git log --since=<fecha> --name-only`.
+   - Contrasta esos cambios con **Contexto técnico** y **Estado actual**: rutas, comandos, stack y archivos que ya no existen o no se mencionan. Revisa siempre esas dos secciones aunque no haya commits nuevos: son las que más se quedan viejas.
+   - Si hay que leer más de unos pocos archivos, delega la comparación en `equipo-modelos:explorador` (Haiku) y pídele solo las discrepancias, con `archivo:línea`.
    - Corrige las discrepancias con cambios puntuales y apunta en el **Historial** «Revisión de desfase: n correcciones». No reescribas las decisiones: si el código contradice una, llévala a **Preguntas abiertas**.
 
 ### C) Conectar el ROADMAP al contexto del proyecto
@@ -58,7 +60,7 @@ Para que se cargue en cada sesión sin tener que pedirlo, el `CLAUDE.md` de la r
 ```markdown
 # ROADMAP — <nombre del proyecto>
 
-_Última actualización: AAAA-MM-DD_
+_Última actualización: AAAA-MM-DD · commit <hash corto>_
 
 ## Objetivo
 <1-3 frases: qué es el proyecto y para qué sirve>
@@ -82,16 +84,21 @@ _Última actualización: AAAA-MM-DD_
 - <opción>: <por qué se descartó> (relacionada con D-n)
 
 ## Próximos pasos
-- [ ] ...
+- [ ] ...  (solo pendientes; lo hecho pasa al Historial)
 
 ## Preguntas abiertas
 - ...
 
+## Lecciones
+- <trampa o paso obligatorio que no se deduce del código, en una línea>
+
 ## Historial
-- AAAA-MM-DD: <novedad en una línea>
+- AAAA-MM-DD: <hecho en una línea, o (D-n)>
 ```
 
-## Mantenerlo barato
-- El objetivo es que no pase de ~150 líneas. Si crece más, resume las entradas antiguas del **Historial** en una sola línea por mes y mueve las decisiones sustituidas a una sección **Archivo** al final, condensadas.
+## Mantenerlo barato y seguro
+- **Límite: ~6 KB** (se carga en cada sesión; mídelo en bytes, no en líneas). Si crece más, resume las entradas antiguas del **Historial** en una sola línea por mes y mueve las decisiones sustituidas a una sección **Archivo** al final, condensadas.
+- Cada celda de la tabla de decisiones es una frase corta. El detalle está en el código o en git, no aquí.
 - Escribe frases cortas y concretas, sin volcar código ni texto copiado de los documentos.
+- **Privacidad:** si el repositorio tiene un remoto público (`git remote -v`, y `gh repo view --json visibility` si está disponible), no escribas rutas locales del PC, nombres de usuario, correos ni nombres de proyectos privados. Usa rutas genéricas (`~/.claude/...`, `%LOCALAPPDATA%\...`).
 - Usa fechas absolutas (AAAA-MM-DD), nunca "ayer" o "la semana pasada".
