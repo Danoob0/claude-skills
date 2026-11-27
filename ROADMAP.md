@@ -22,7 +22,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
   - `.claude-plugin/plugin.json` y `marketplace.json`: manifiesto del plugin y del marketplace (plugin en la raíz, `source: "./"`).
   - `agents/`, `skills/map/`: contenido del plugin (fuente de verdad).
 - Cómo usar:
-  - `claude --agent equipo-modelos:lider-proyecto` para que el líder dirija la sesión.
+  - `/lider [objetivo]` para que el líder dirija la sesión (o, en terminal, `claude --agent equipo-modelos:lider-proyecto`).
   - `/map` (o `/equipo-modelos:map`) para crear o actualizar el ROADMAP; `/map check` para detectar desfase entre el ROADMAP y el código; `/scan skills` para auditar extensiones.
 
 ## Decisiones tomadas
@@ -44,6 +44,7 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 | D-14 | 2026-11-26 | Humanizar textos: quedarse con `humanize-writing` y desactivar `humanizer` | La mitad de tamaño (14 KB frente a 32 KB), adapta la edición al tipo de texto (técnico, email, legal…) y prohíbe añadir datos | Quedarse con `humanizer` (catálogo de patrones más largo) |
 | D-15 | 2026-11-26 | Diseño frontend: quedarse con `frontend-design` (oficial) y desactivar `taste-skill` | `taste-skill` pesa 31 KB más referencias y 11 scripts de Node, y trae un hook `Stop` de hasta 600 s; solo compensa para webs comerciales | Usar las dos; quedarse con `taste-skill` |
 | D-16 | 2026-11-26 | `lider-proyecto` dirige la delegación y no usa `superpowers:subagent-driven-development`; se le añade la revisión por tarea con tope de 3 rondas (v1.2.0) | Esa skill reparte con agentes genéricos y se salta `explorador`/`implementador` (D-1); su bucle de revisión sí era útil | Desactivar la skill por permisos; usarla en lugar del líder |
+| D-18 | 2026-11-27 | Activar el líder solo a petición, con la skill `/lider` (`disable-model-invocation`), que carga las reglas de `agents/lider-proyecto.md` sin duplicarlas | Escribir «eres el líder» no carga el agente, y un líder lanzado como subagente no puede delegar | Líder por defecto vía `"agent"` en settings.json; solo `--agent` |
 | D-17 | 2026-11-26 | En el repo público solo va lo necesario para el plugin y su ROADMAP: sin `docs/`, sin rutas del PC ni nombres de proyectos privados. El historial de git no se reescribe | No exponer datos del PC en un repo público | Dejar solo `.claude-plugin/`, `agents/` y `skills/`; reescribir el historial |
 
 ## Alternativas descartadas
@@ -60,10 +61,10 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
 - [ ] Decidir sobre OmniRoute, Graphify y Agent Skills (ver Preguntas abiertas).
 - [x] Revisar skills duplicadas entre plugins y dejar un único dueño por tarea (D-12 a D-16).
-- [ ] En claude.ai (ajustes de plugins): desinstalar `audit-suite`; desactivar `productivity`, `humanizer` y `taste-skill`. Aprendido: no están en `~/.claude/settings.json`; llegan sincronizados desde la cuenta, así que se quitan allí.
+- [x] En claude.ai (ajustes de plugins): desinstalar `audit-suite`; desactivar `productivity`, `humanizer` y `taste-skill`. Aprendido: no están en `~/.claude/settings.json`; llegan sincronizados desde la cuenta, así que se quitan allí.
 - [x] Subir la rama a `main` (fast-forward hasta `6517259`).
 - [x] Plugin `equipo-modelos` reinstalado en la v1.2.0. Aprendido: el CLI no está en el PATH; el de la app de escritorio está en `%LOCALAPPDATA%\Claude-Data\...\claude-code\<versión>\claude.exe` y acepta `plugin marketplace update` / `plugin install`.
-- [ ] Sesión nueva: comprobar `/map check`, las reglas 7 y 8 del líder y que los 4 duplicados ya no cargan.
+- [x] Sesión nueva: `/map check` y las reglas 7 y 8 están en la v1.2.0 instalada; `audit-suite`, `productivity`, `humanizer` y `taste-skill` ya no cargan.
 
 ## Preguntas abiertas
 - ¿Aceptar las recomendaciones de la evaluación del 2026-11-26? Propuesta: OmniRoute no; Graphify solo por proyecto en repos grandes; Agent Skills no (sus 4 skills útiles se solapan con superpowers y `/map`).
@@ -82,3 +83,4 @@ Espacio para configurar y reutilizar agentes y skills de Claude Code. El fin es 
 - 2026-11-26: `/map` gana el paso 5, revisión de desfase con el código (`/map check`), en la v1.2.0.
 - 2026-11-26: Borrado `docs/` y quitadas del ROADMAP las rutas del PC y el nombre del proyecto privado (D-17).
 - 2026-11-26: Rama de la sesión en la nube fusionada en `main` y subida; pendiente actualizar el plugin y quitar los duplicados en claude.ai.
+- 2026-11-26: Comprobado en sesión nueva: plugin v1.2.0 activo y los 4 duplicados fuera.

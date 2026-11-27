@@ -8,6 +8,7 @@ Plugin de Claude Code que asigna cada tarea al modelo adecuado según su dificul
 | `agents/explorador.md` | Haiku | Lectura y búsqueda; solo lectura |
 | `agents/implementador.md` | Sonnet | Implementa cambios y ejecuta pruebas |
 | `agents/lider-proyecto.md` | Opus | Divide, delega y revisa |
+| `skills/lider/` | El de la sesión | `/lider`: activa en la sesión actual las reglas de `agents/lider-proyecto.md`; solo se activa si lo escribes tú |
 | `skills/map/` | — | `/map`: crea o actualiza `ROADMAP.md` y lo conecta al `CLAUDE.md` del proyecto |
 | `skills/scan/` | — | `/scan skills`: auditoría de solo lectura de skills, agentes, plugins, hooks, MCP y permisos; busca malware, inyección de instrucciones, exfiltración y ejecución sin permiso, con énfasis en extensiones no oficiales. Guarda el informe en `~/.claude/scan-reports/` |
 
@@ -19,11 +20,7 @@ Dentro de Claude Code:
 /plugin install equipo-modelos@claude-skills
 ```
 
-Para que el líder dirija la sesión:
-
-```
-claude --agent equipo-modelos:lider-proyecto
-```
+Para que el líder dirija la sesión, escribe `/lider` (o `/lider <objetivo>`) en cualquier sesión. Solo se activa cuando tú lo pides. Desde la terminal también puedes arrancar ya con él: `claude --agent equipo-modelos:lider-proyecto`.
 
 ## Claude Code en la web
 Las sesiones web solo ven el repositorio del proyecto. Para usar el plugin allí, añádelo al `.claude/settings.json` de cada proyecto:
