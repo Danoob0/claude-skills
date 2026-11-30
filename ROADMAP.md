@@ -1,13 +1,13 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-11-27 · commit 99e6e99_
+_Última actualización: 2026-11-30 · commit c0d5533_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión publicada: **v1.3.0**.
-- Publicado: https://github.com/Danoob0/claude-skills (público, `main`), instalado en este PC en la v1.3.0.
+- Fase: desarrollo. Versión: **v1.4.0** (añade `ver-video`).
+- Publicado: https://github.com/Danoob0/claude-skills (público, `main`), instalado en este PC en la v1.3.0 (falta actualizar a la v1.4.0).
 - En curso: nada; pendientes en Próximos pasos.
 
 ## Contexto técnico
@@ -15,8 +15,8 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Estructura:
   - `.claude-plugin/`: `plugin.json` y `marketplace.json` (plugin en la raíz, `source: "./"`).
   - `agents/`: `explorador` (Haiku), `implementador` (Sonnet), `revisor` (Sonnet), `lider-proyecto` (Opus).
-  - `skills/`: `lider`, `map`, `scan` (patrones en `scan/references/patrones.md`).
-- Cómo usar: `/lider [objetivo]` activa el líder; `/map` y `/map check` mantienen este archivo; `/scan skills` audita extensiones.
+  - `skills/`: `lider`, `map`, `scan` (patrones en `scan/references/patrones.md`), `ver-video` (script Node `ver-video/scripts/ver-video.mjs`).
+- Cómo usar: `/lider [objetivo]` activa el líder; `/map` y `/map check` mantienen este archivo; `/scan skills` audita extensiones; `/ver-video <ruta|URL>` ve vídeos.
 
 ## Decisiones tomadas
 | ID | Fecha | Decisión | Motivo | Alternativas |
@@ -39,11 +39,13 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 | D-18 | 2026-11-27 | Líder solo a petición con `/lider`, que carga `agents/lider-proyecto.md` | «Eres el líder» no carga el agente; como subagente no delega | Líder por defecto en settings |
 | D-19 | 2026-11-27 | v1.3.0: estados del implementador, agente `revisor`, escalado a Opus en la ronda 3, encargos con rutas | Ideas de superpowers sin perder el modelo fijo | Copiar superpowers entero |
 | D-20 | 2026-11-27 | `/map` v1.3.0: límite en KB, commit en la cabecera, Lecciones, pasos hechos al Historial, regla de privacidad | El ROADMAP real crecía a 9 KB y se quedaba viejo | Mantener límite en líneas |
+| D-21 | 2026-11-30 | Skill `ver-video` (v1.4.0): FFmpeg para fotogramas, yt-dlp para enlaces, subtítulos o whisper.cpp (CPU, `ggml-small`) para el audio; script en Node | Ver vídeos locales y de YouTube sin servicios en la nube | Python (no instalado); whisper por GPU (no hay binario Vulkan para Windows) |
 
 ## Alternativas descartadas
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
+- [ ] Actualizar el plugin a la v1.4.0 en este PC y probar `/ver-video` en una sesión nueva.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
 - [ ] Decidir sobre OmniRoute, Graphify y Agent Skills (ver Preguntas abiertas).
 
@@ -56,11 +58,13 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Los plugins sincronizados desde claude.ai no están en `settings.json`: se quitan en los ajustes de plugins de claude.ai.
 - Los agentes del plugin se llaman con prefijo (`equipo-modelos:explorador`); el nombre corto puede no resolverse.
 - Un líder lanzado como subagente no puede delegar: debe ser el agente principal.
+- yt-dlp necesita un motor de JavaScript para YouTube (`--js-runtimes node:<ruta>`), y pedir subtítulos con `es.*` incluye traducciones automáticas que acaban en HTTP 429.
 
 ## Historial
 - 2026-11-25: Agentes, `/map`, plugin y repo público (D-1 a D-9); `/scan skills` v1.1.0 (D-10) y primer escaneo sin riesgos críticos.
 - 2026-11-26: Limpieza de duplicados (D-12 a D-16); v1.2.0 con revisión por tarea y `/map check`; datos del PC fuera del repo (D-17).
 - 2026-11-27: `/lider` (D-18); v1.3.0 del equipo y de `/map` (D-19, D-20); v1.3.0 publicada e instalada, `/lider` probado en sesión nueva (implementador `DONE` → revisor ✅).
+- 2026-11-30: Skill `ver-video` (D-21), probada con un vídeo local, un enlace de YouTube con subtítulos y whisper sobre un tramo.
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.

@@ -12,6 +12,7 @@ Plugin de Claude Code que asigna cada tarea al modelo adecuado según su dificul
 | `skills/lider/` | El de la sesión | `/lider`: activa en la sesión actual las reglas de `agents/lider-proyecto.md`; solo se activa si lo escribes tú |
 | `skills/map/` | — | `/map`: crea o actualiza `ROADMAP.md` y lo conecta al `CLAUDE.md` del proyecto |
 | `skills/scan/` | — | `/scan skills`: auditoría de solo lectura de skills, agentes, plugins, hooks, MCP y permisos; busca malware, inyección de instrucciones, exfiltración y ejecución sin permiso, con énfasis en extensiones no oficiales. Guarda el informe en `~/.claude/scan-reports/` |
+| `skills/ver-video/` | — | `/ver-video <ruta o URL>`: fotogramas con marca de tiempo + transcripción (subtítulos o whisper.cpp local). Requiere FFmpeg; yt-dlp para enlaces; whisper.cpp para audio sin subtítulos |
 
 ## Instalación (en cualquier ordenador)
 Dentro de Claude Code:

@@ -1,6 +1,6 @@
 {
   "name": "equipo-modelos",
-  "version": "1.3.0",
-  "description": "Equipo de agentes por nivel de dificultad (explorador Haiku, implementador y revisor Sonnet, líder Opus con /lider), la skill /map para llevar un ROADMAP.md del proyecto y /scan skills para auditar la seguridad de las extensiones.",
+  "version": "1.4.0",
+  "description": "Equipo de agentes por nivel de dificultad (explorador Haiku, implementador y revisor Sonnet, líder Opus con /lider), la skill /map para llevar un ROADMAP.md del proyecto /scan skills para auditar la seguridad de las extensiones y /ver-video para ver vídeos locales o de YouTube.",
   "keywords": ["agents", "subagents", "roadmap", "haiku", "sonnet", "opus"]
 }
