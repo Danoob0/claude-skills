@@ -1,14 +1,14 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-12-02 · commit c9e9180_
+_Última actualización: 2026-12-02 · commit 36f3910_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.6.0** (límites del plan en el panel), sin commit; v1.5.0 publicada e instalada.
-- Publicado: https://github.com/Danoob0/claude-skills (público, `main`), instalado en este PC en la v1.5.0 (2026-12-01, scope user).
-- En curso: publicar la v1.6.0; el panel aún no se ha visto funcionando en la app.
+- Fase: desarrollo. Versión: **v1.6.0** (límites del plan en el panel), publicada; instalada en este PC la v1.5.0.
+- Publicado: https://github.com/Danoob0/claude-skills (público, `main`), v1.6.0 en `origin/main` (commit 36f3910).
+- En curso: actualizar el plugin instalado a la v1.6.0 y ver el panel funcionando en la app.
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
@@ -70,7 +70,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 ## Historial
 - 2026-11: v1.1–v1.4 (D-1 a D-21): equipo, `/map`, `/scan`, `/lider` probado en sesión nueva, `ver-video` probada en local, YouTube y whisper.
 - 2026-12-01: Panel de uso de tokens (D-22): mod revisado (2 rondas, 8/8 tests) e integrado en el plugin como v1.5.0 (revisor ✅).
-- 2026-12-02: v1.6.0 con límites del plan y barras por producto (D-23, D-24), revisor ✅ tras 4 rondas, 20/20 tests; sin verlo aún en la app.
+- 2026-12-02: v1.6.0 con límites del plan y barras por producto (D-23, D-24), revisor ✅ tras 4 rondas, 20/20 tests; publicada en GitHub, sin verlo aún en la app.
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.
