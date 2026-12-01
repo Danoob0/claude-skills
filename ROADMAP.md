@@ -1,12 +1,12 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-12-02 · commit 16095f2_
+_Última actualización: 2026-12-02 · commit 51f6d4f_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.7.0** (MCP tia/robo/sw en el plugin), publicada; instalada en este PC la v1.6.0.
+- Fase: desarrollo. Versión: **v1.7.0** (MCP tia/robo/sw en el plugin), publicada e instalada en este PC (los tres MCP conectan, `claude mcp list`).
 - Publicado: https://github.com/Danoob0/claude-skills (público, `main`).
 - En curso: probar los MCP en un PC de clase.
 
