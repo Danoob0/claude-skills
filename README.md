@@ -14,6 +14,9 @@ Plugin de Claude Code que asigna cada tarea al modelo adecuado según su dificul
 | `skills/scan/` | — | `/scan skills`: auditoría de solo lectura de skills, agentes, plugins, hooks, MCP y permisos; busca malware, inyección de instrucciones, exfiltración y ejecución sin permiso, con énfasis en extensiones no oficiales. Guarda el informe en `~/.claude/scan-reports/` |
 | `skills/ver-video/` | — | `/ver-video <ruta o URL>`: fotogramas con marca de tiempo + transcripción (subtítulos o whisper.cpp local). Requiere FFmpeg; yt-dlp para enlaces; whisper.cpp para audio sin subtítulos |
 
+## Panel de uso de tokens
+Un panel lateral muestra el consumo de tokens con dos barras, «Sesión actual» y «Últimos 7 días», repartido por grupos: principal, explorador, implementador, revisor y otros. Incluye el coste estimado en USD, calculado con una tabla fija de precios en `hooks/prices.ts` (actualízala si cambian las tarifas). `/tokens` lo reabre. Requiere una versión de Claude Code con soporte de mods.
+
 ## Instalación (en cualquier ordenador)
 Dentro de Claude Code:
 

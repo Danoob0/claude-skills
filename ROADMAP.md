@@ -1,22 +1,23 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-11-30 · commit c0d5533_
+_Última actualización: 2026-12-01 · commit 99da8f7_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.4.0** (añade `ver-video`).
+- Fase: desarrollo. Versión: **v1.5.0** (añade el panel de uso de tokens), integrada y revisada sin commit; v1.4.0 publicada.
 - Publicado: https://github.com/Danoob0/claude-skills (público, `main`), instalado en este PC en la v1.3.0 (falta actualizar a la v1.4.0).
-- En curso: nada; pendientes en Próximos pasos.
+- En curso: publicar la v1.5.0; el panel aún no se ha visto funcionando en la app.
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
 - Estructura:
   - `.claude-plugin/`: `plugin.json` y `marketplace.json` (plugin en la raíz, `source: "./"`).
   - `agents/`: `explorador` (Haiku), `implementador` (Sonnet), `revisor` (Sonnet), `lider-proyecto` (Opus).
+  - `hooks/` + `types/`: mod del panel de uso (`register.tsx`, `usage.ts`, precios en `prices.ts`, test `register.test.tsx`).
   - `skills/`: `lider`, `map`, `scan` (patrones en `scan/references/patrones.md`), `ver-video` (script Node `ver-video/scripts/ver-video.mjs`).
-- Cómo usar: `/lider [objetivo]` activa el líder; `/map` y `/map check` mantienen este archivo; `/scan skills` audita extensiones; `/ver-video <ruta|URL>` ve vídeos.
+- Cómo usar: `/lider [objetivo]` activa el líder; `/map` y `/map check` mantienen este archivo; `/scan skills` audita extensiones; `/ver-video <ruta|URL>` ve vídeos; `/tokens` reabre el panel de uso. Probar el mod: `claude plugin validate .` y `claude plugin test .`.
 
 ## Decisiones tomadas
 | ID | Fecha | Decisión | Motivo | Alternativas |
@@ -40,12 +41,15 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 | D-19 | 2026-11-27 | v1.3.0: estados del implementador, agente `revisor`, escalado a Opus en la ronda 3, encargos con rutas | Ideas de superpowers sin perder el modelo fijo | Copiar superpowers entero |
 | D-20 | 2026-11-27 | `/map` v1.3.0: límite en KB, commit en la cabecera, Lecciones, pasos hechos al Historial, regla de privacidad | El ROADMAP real crecía a 9 KB y se quedaba viejo | Mantener límite en líneas |
 | D-21 | 2026-11-30 | Skill `ver-video` (v1.4.0): FFmpeg para fotogramas, yt-dlp para enlaces, subtítulos o whisper.cpp (CPU, `ggml-small`) para el audio; script en Node | Ver vídeos locales y de YouTube sin servicios en la nube | Python (no instalado); whisper por GPU (no hay binario Vulkan para Windows) |
+| D-22 | 2026-12-01 | Panel lateral de uso (mod en el plugin, v1.5.0): barras de sesión (en directo) y 7 días (.jsonl de todos los proyectos), por agente, en USD estimados con tabla fija; se abre al iniciar y con `/tokens` | Comprobar D-1 sin servicios externos | Tokens brutos; solo sesión; mod personal fuera del repo |
 
 ## Alternativas descartadas
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
-- [ ] Actualizar el plugin a la v1.4.0 en este PC y probar `/ver-video` en una sesión nueva.
+- [ ] Commit y push de la v1.5.0; actualizar el plugin en este PC y comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
+- [ ] Añadir `author` y LICENSE (los pide `plugin validate` para el directorio).
+- [ ] Revisar `hooks/prices.ts` cuando cambien los precios.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
 - [ ] Decidir sobre OmniRoute, Graphify y Agent Skills (ver Preguntas abiertas).
 
@@ -59,12 +63,11 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Los agentes del plugin se llaman con prefijo (`equipo-modelos:explorador`); el nombre corto puede no resolverse.
 - Un líder lanzado como subagente no puede delegar: debe ser el agente principal.
 - yt-dlp necesita un motor de JavaScript para YouTube (`--js-runtimes node:<ruta>`), y pedir subtítulos con `es.*` incluye traducciones automáticas que acaban en HTTP 429.
+- Un mod que no cargó no tiene `.claude-plugin/types/` y sus comandos no existen. Los archivos escritos por subagentes parecen no disparar la recarga en caliente (supuesto).
 
 ## Historial
-- 2026-11-25: Agentes, `/map`, plugin y repo público (D-1 a D-9); `/scan skills` v1.1.0 (D-10) y primer escaneo sin riesgos críticos.
-- 2026-11-26: Limpieza de duplicados (D-12 a D-16); v1.2.0 con revisión por tarea y `/map check`; datos del PC fuera del repo (D-17).
-- 2026-11-27: `/lider` (D-18); v1.3.0 del equipo y de `/map` (D-19, D-20); v1.3.0 publicada e instalada, `/lider` probado en sesión nueva (implementador `DONE` → revisor ✅).
-- 2026-11-30: Skill `ver-video` (D-21), probada con un vídeo local, un enlace de YouTube con subtítulos y whisper sobre un tramo.
+- 2026-11: v1.1–v1.4 (D-1 a D-21): equipo, `/map`, `/scan`, `/lider` probado en sesión nueva, `ver-video` probada en local, YouTube y whisper.
+- 2026-12-01: Panel de uso de tokens (D-22): mod revisado (2 rondas, 8/8 tests) e integrado en el plugin como v1.5.0 (revisor ✅).
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.
