@@ -17,6 +17,9 @@ Plugin de Claude Code que asigna cada tarea al modelo adecuado según su dificul
 ## Panel de uso de tokens
 Un panel lateral muestra el consumo de tokens con dos barras, «Sesión actual» y «Semana», repartido por grupos: principal, explorador, implementador, revisor y otros. Incluye el coste estimado en USD, calculado con una tabla fija de precios en `hooks/prices.ts` (actualízala si cambian las tarifas). Con suscripción, cada barra ocupa el límite de su ventana (5 horas y semanal): muestra el % usado, un tope estimado en USD, cuánto falta para el reinicio y el gasto de otras sesiones; a partir del 80 % se marca en rojo y avisa una vez. Además, tres barras semanales: «Cuenta» (el % exacto), «Claude Code (este PC)» y «Resto» (chats, Cowork y otros dispositivos); estas dos son estimaciones que se calibran solas comparando lo que gasta Claude Code con lo que sube el % semanal, y muestran «calibrando…» hasta tener datos. Sin datos de límite, las barras muestran solo el gasto. `/tokens` lo reabre. Requiere una versión de Claude Code con soporte de mods.
 
+## MCP tia, robo y sw
+El plugin trae los servidores MCP `tia`, `robo` y `sw` ya compilados (`mcp/`). Solo Windows, con TIA Portal, el robot y SolidWorks instalados; Openness exige que el usuario esté en el grupo «Siemens TIA Openness».
+
 ## Instalación (en cualquier ordenador)
 Dentro de Claude Code:
 

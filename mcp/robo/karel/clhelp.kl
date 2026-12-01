@@ -1,0 +1,164 @@
+PROGRAM clhelp
+%NOLOCKGROUP
+%NOPAUSE = ERROR + COMMAND + TPENABLE
+%NOABORT = ERROR + COMMAND
+%NOBUSYLAMP
+%COMMENT = 'Claude MCP helper'
+VAR
+  cmd    : STRING[12]
+  prog   : STRING[36]
+  idx    : STRING[12]
+  comp   : STRING[4]
+  val    : STRING[120]
+  resp   : FILE
+  status : INTEGER
+  i_idx  : INTEGER
+  i_comp : INTEGER
+  i_val  : INTEGER
+  r_val  : REAL
+  comps  : ARRAY[6] OF REAL
+  tok    : STRING[40]
+  rest   : STRING[120]
+  k      : INTEGER
+  n      : INTEGER
+  pv     : XYZWPR
+  cf     : CONFIG
+  msg    : STRING[80]
+
+-- A CNV_STR_* on a bad string errors out, so every string is checked here first.
+ROUTINE isnum(s : STRING; dot_ok : BOOLEAN) : BOOLEAN
+VAR
+  i  : INTEGER
+  nd : INTEGER
+  np : INTEGER
+  c  : STRING[1]
+BEGIN
+  nd = 0
+  np = 0
+  FOR i = 1 TO STR_LEN(s) DO
+    c = SUB_STR(s, i, 1)
+    IF (c = '-') OR (c = '+') THEN
+      IF i > 1 THEN RETURN(FALSE); ENDIF
+    ELSE
+      IF c = '.' THEN
+        np = np + 1
+      ELSE
+        IF INDEX('0123456789', c) = 0 THEN RETURN(FALSE); ENDIF
+        nd = nd + 1
+      ENDIF
+    ENDIF
+  ENDFOR
+  IF (np > 0) AND NOT dot_ok THEN RETURN(FALSE); ENDIF
+  RETURN((nd > 0) AND (np <= 1))
+END isnum
+
+BEGIN
+  status = 0
+  msg = ''
+  IF UNINIT(cmd) THEN cmd = ''; ENDIF
+  IF UNINIT(prog) THEN prog = ''; ENDIF
+  IF UNINIT(idx) THEN idx = '0'; ENDIF
+  IF UNINIT(comp) THEN comp = '0'; ENDIF
+  IF UNINIT(val) THEN val = '0'; ENDIF
+  i_idx = 0
+  i_comp = 0
+  IF isnum(idx, FALSE) THEN CNV_STR_INT(idx, i_idx); ELSE status = -2; ENDIF
+  IF isnum(comp, FALSE) THEN CNV_STR_INT(comp, i_comp); ELSE status = -2; ENDIF
+  IF status <> 0 THEN
+    msg = 'bad value'
+  ELSE
+  IF cmd = 'run' THEN
+    RUN_TASK(prog, 1, FALSE, TRUE, 1, status)
+  ELSE
+  IF cmd = 'abort' THEN
+    ABORT_TASK(prog, TRUE, TRUE, status)
+  ELSE
+  IF cmd = 'setr' THEN
+    IF NOT isnum(val, TRUE) THEN
+      status = -2
+      msg = 'bad value'
+    ELSE
+      IF INDEX(val, '.') > 0 THEN
+        CNV_STR_REAL(val, r_val)
+        SET_REAL_REG(i_idx, r_val, status)
+      ELSE
+        CNV_STR_INT(val, i_val)
+        SET_INT_REG(i_idx, i_val, status)
+      ENDIF
+    ENDIF
+  ELSE
+  IF cmd = 'setsr' THEN
+    SET_STR_REG(i_idx, val, status)
+  ELSE
+  IF (cmd = 'setdo') OR (cmd = 'setro') OR (cmd = 'simdi') THEN
+    IF NOT isnum(val, FALSE) THEN
+      status = -2
+      msg = 'bad value'
+    ELSE
+      CNV_STR_INT(val, i_val)
+      IF cmd = 'setdo' THEN SET_PORT_VAL(2, i_idx, i_val, status); ENDIF
+      IF cmd = 'setro' THEN SET_PORT_VAL(9, i_idx, i_val, status); ENDIF
+      IF cmd = 'simdi' THEN SET_PORT_SIM(1, i_idx, i_val, status); ENDIF
+    ENDIF
+  ELSE
+  IF cmd = 'unsimdi' THEN
+    SET_PORT_SIM(1, i_idx, -1, status)
+  ELSE
+  IF cmd = 'setpr' THEN
+    -- val = "x,y,z,w,p,r": parse all six first, then read the PR, set them and write it once
+    rest = val
+    FOR k = 1 TO 6 DO
+      n = INDEX(rest, ',')
+      IF n = 0 THEN
+        tok = rest
+        rest = ''
+      ELSE
+        IF n = 1 THEN tok = ''; ELSE tok = SUB_STR(rest, 1, n - 1); ENDIF
+        IF n = STR_LEN(rest) THEN rest = ''; ELSE rest = SUB_STR(rest, n + 1, STR_LEN(rest) - n); ENDIF
+      ENDIF
+      IF isnum(tok, TRUE) THEN
+        CNV_STR_REAL(tok, comps[k])
+      ELSE
+        status = -2
+        msg = 'bad value'
+      ENDIF
+    ENDFOR
+    IF (status = 0) AND (STR_LEN(rest) > 0) THEN
+      status = -2
+      msg = 'too many values'
+    ENDIF
+    IF status = 0 THEN
+      pv = GET_POS_REG(i_idx, status)
+      IF (status <> 0) OR UNINIT(pv) THEN
+        CNV_STR_CONF('N U T, 0, 0, 0', cf, status)
+        pv = POS(0, 0, 0, 0, 0, 0, cf)
+        status = 0
+      ENDIF
+      pv.x = comps[1]
+      pv.y = comps[2]
+      pv.z = comps[3]
+      pv.w = comps[4]
+      pv.p = comps[5]
+      pv.r = comps[6]
+      SET_POS_REG(i_idx, pv, status)
+    ENDIF
+  ELSE
+    status = -1
+    msg = 'unknown cmd'
+  ENDIF
+  ENDIF
+  ENDIF
+  ENDIF
+  ENDIF
+  ENDIF
+  ENDIF
+  ENDIF
+  OPEN FILE resp ('RW', 'RD:RESPONSE.HTM')
+  WRITE resp ('CLHELP status=', status, ' ', msg, CR)
+  CLOSE FILE resp
+  cmd = ''
+  prog = ''
+  idx = '0'
+  comp = '0'
+  val = '0'
+END clhelp
