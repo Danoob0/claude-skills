@@ -1,14 +1,14 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-12-02 · commit 36f3910_
+_Última actualización: 2026-12-02 · commit 0d3f809_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.6.0** (límites del plan en el panel), publicada; instalada en este PC la v1.5.0.
-- Publicado: https://github.com/Danoob0/claude-skills (público, `main`), v1.6.0 en `origin/main` (commit 36f3910).
-- En curso: actualizar el plugin instalado a la v1.6.0 y ver el panel funcionando en la app.
+- Fase: desarrollo. Versión: **v1.7.0** (MCP tia/robo/sw en el plugin), commit local sin push; publicada la v1.6.0, instalada en este PC.
+- Publicado: https://github.com/Danoob0/claude-skills (público, `main`).
+- En curso: publicar la v1.7.0 y probar los MCP en un PC de clase.
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
@@ -16,6 +16,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
   - `.claude-plugin/`: `plugin.json` y `marketplace.json` (plugin en la raíz, `source: "./"`).
   - `agents/`: `explorador` (Haiku), `implementador` (Sonnet), `revisor` (Sonnet), `lider-proyecto` (Opus).
   - `hooks/` + `types/`: mod del panel de uso (`register.tsx`, `usage.ts`, precios en `prices.ts`, test `register.test.tsx`).
+  - `mcp/`: binarios net48 de los MCP `tia`, `robo`, `sw` (sin `.pdb`), declarados en `plugin.json` con `${CLAUDE_PLUGIN_ROOT}`. Actualizar: recompilar en su proyecto de origen, copiar `bin\Release\net48` sin `.pdb` y subir la versión.
   - `skills/`: `lider`, `map`, `scan` (patrones en `scan/references/patrones.md`), `ver-video` (script Node `ver-video/scripts/ver-video.mjs`).
 - Cómo usar: `/lider [objetivo]` activa el líder; `/map` y `/map check` mantienen este archivo; `/scan skills` audita extensiones; `/ver-video <ruta|URL>` ve vídeos; `/tokens` reabre el panel de uso. Probar el mod: `claude plugin validate .` y `claude plugin test .`.
 
@@ -44,11 +45,13 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 | D-22 | 2026-12-01 | Panel lateral de uso (mod en el plugin, v1.5.0): barras de sesión (en directo) y 7 días (.jsonl de todos los proyectos), por agente, en USD estimados con tabla fija; se abre al iniciar y con `/tokens` | Comprobar D-1 sin servicios externos | Tokens brutos; solo sesión; mod personal fuera del repo |
 | D-23 | 2026-12-02 | v1.6.0: barras escaladas al límite del plan (`rateLimits` five_hour/seven_day: % y reinicio), tope estimado ≈ gasto ÷ %, «otras sesiones» por id de sesión, semana desde el reinicio, alerta ≥ 80 % | La app da % y reinicio, no topes absolutos | Sin límite; tope fijo por plan; avisos sin color |
 | D-24 | 2026-12-02 | v1.6.0: barras semanales Cuenta (exacta) / Claude Code ≈ / Resto ≈ (chats, Cowork, otros); «$ por 1 %» calibrado con Δ% vs Δ$ en directo, en `$.store` | La API no desglosa por producto y chats/Cowork no dejan uso local | Leer la web de uso con la sesión del usuario; % a mano |
+| D-25 | 2026-12-02 | v1.7.0: MCP `tia`, `robo`, `sw` como binarios en `mcp/` del plugin (el usuario acepta que sean públicos) | PCs de clase: instalar el plugin y listo | Apuntar a una copia compilada por PC (variable de entorno); descargar de una release |
 
 ## Alternativas descartadas
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
+- [ ] Push de la v1.7.0 y prueba en un PC de clase (usuario en el grupo «Siemens TIA Openness»).
 - [ ] Comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
 - [ ] Añadir `author` y LICENSE (los pide `plugin validate` para el directorio).
 - [ ] Revisar `hooks/prices.ts` cuando cambien los precios.
@@ -65,12 +68,14 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Los agentes del plugin se llaman con prefijo (`equipo-modelos:explorador`); el nombre corto puede no resolverse.
 - Un líder lanzado como subagente no puede delegar: debe ser el agente principal.
 - yt-dlp necesita un motor de JavaScript para YouTube (`--js-runtimes node:<ruta>`), y pedir subtítulos con `es.*` incluye traducciones automáticas que acaban en HTTP 429.
+- Probar un MCP stdio a mano: mantener stdin abierto unos segundos tras `initialize`; si se cierra al momento, el servidor sale sin contestar.
 - Un mod que no cargó no tiene `.claude-plugin/types/` y sus comandos no existen. Los archivos escritos por subagentes parecen no disparar la recarga en caliente (supuesto).
 
 ## Historial
 - 2026-11: v1.1–v1.4 (D-1 a D-21): equipo, `/map`, `/scan`, `/lider` probado en sesión nueva, `ver-video` probada en local, YouTube y whisper.
 - 2026-12-01: Panel de uso de tokens (D-22): mod revisado (2 rondas, 8/8 tests) e integrado en el plugin como v1.5.0 (revisor ✅).
 - 2026-12-02: v1.6.0 con límites del plan y barras por producto (D-23, D-24), revisor ✅ tras 4 rondas, 20/20 tests; publicada en GitHub, sin verlo aún en la app.
+- 2026-12-02: v1.7.0 con los MCP en el plugin (D-25): 147 archivos idénticos al origen, `initialize` responde en los tres, revisor ✅.
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.
