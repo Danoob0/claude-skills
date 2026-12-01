@@ -1,7 +1,8 @@
 import { expect, test } from 'claude-code/testing'
+import type { TestBody } from 'claude-code/testing'
 
 import { priceOf } from './prices'
-import { addUsage, emptyTotals, fmtCost, groupOf, scanJsonl } from './usage'
+import { addUsage, emptyTotals, fmtCap, fmtCost, groupOf, nextPoint, perPctOf, scanJsonl, widths, windowStarts } from './usage'
 
 const line = (id: string, model: string, ts: string, usage: object) =>
   JSON.stringify({ timestamp: ts, message: { id, model, usage } })
@@ -122,4 +123,236 @@ test('live usage without a cache breakdown is priced at 5 min, transcripts at 1 
   addUsage(file.principal, 'claude-sonnet-5-5', u)
   expect(Math.round(live.principal.cost * 1e6)).toBe(2_500_000)
   expect(Math.round(file.principal.cost * 1e6)).toBe(4_000_000)
+})
+
+const PANE = {
+  plugin: 'equipo-modelos', component: 'Pane', requestId: 'uso-tokens', surface: 'desktop',
+  props: { title: 'Uso de tokens', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
+} as const
+
+test('bars scale to the share used; "otras sesiones" takes its part; empty space stays', async () => {
+  // $2 session + $2 others = 20 % of the limit: 10 % and 10 % of the width
+  expect(widths([2], 2, 20)).toEqual([10, 10])
+  expect(widths([3, 1], 0, 40)).toEqual([30, 10, 0])
+  expect(widths([], 0, 40)).toEqual([0])
+})
+
+test('estimated cap = spent / share used, hidden under 5 %', async () => {
+  expect(fmtCap(12, 30)).toBe('12,00 $ de ≈40 $')
+  expect(fmtCap(1, 4.9)).toBe('')
+})
+
+test('windows start at resetsAt minus their length; without limits they roll', async () => {
+  const lim = { five: { pct: 10, resetsAt: '2026-12-01T15:00:00Z' }, seven: { pct: 10, resetsAt: '2026-12-05T00:00:00Z' } }
+  const s = windowStarts(lim, NOW)
+  expect(s.five).toBe(Date.parse('2026-12-01T10:00:00Z'))
+  expect(s.seven).toBe(Date.parse('2026-11-28T00:00:00Z'))
+  expect(windowStarts({ five: null, seven: null }, NOW)).toEqual({ five: NOW - 5 * 3_600_000, seven: SINCE })
+})
+
+test('a side window is summed in the same pass, deduped', async () => {
+  const u = { input_tokens: 1_000_000 }
+  const win = { since: Date.parse('2026-12-01T10:00:00Z'), cost: 0 }
+  const t = emptyTotals()
+  scanJsonl(
+    [line('a', 'claude-sonnet-5-5', '2026-11-30T10:00:00Z', u), line('b', 'claude-sonnet-5-5', '2026-12-01T11:00:00Z', u), line('b', 'claude-sonnet-5-5', '2026-12-01T11:00:01Z', u)].join('\n'),
+    'principal', SINCE, new Set(), t, win,
+  )
+  expect(Math.round(t.principal.cost)).toBe(4)
+  expect(Math.round(win.cost)).toBe(2)
+})
+
+test('the pane shows % used, cap and reset; the alert toasts once per reset', async ($, on) => {
+  const resetsAt = new Date(Date.now() + 90 * 60_000).toISOString()
+  const toasts: string[] = []
+  on('command.register', () => ({ value: { command: 'tokens' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('turn.complete', () => ({ text: '' }))
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  on('ui.toast', (_, a) => {
+    toasts.push(a.text)
+
+    return { value: undefined }
+  })
+  on('session.usage', () => ({
+    value: { rateLimits: [{ kind: 'five_hour', percentUsed: 85, resetsAt }, { kind: 'seven_day', percentUsed: 10, resetsAt }] } as never,
+  }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.turn.complete({
+    answer: '', durationMs: 1, isAborted: false, turnId: 't', reason: 'answer',
+    usage: { input_tokens: 1_000_000, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, model: 'claude-sonnet-5-5' },
+  })
+  await $.session.measure({ context: {} as never, rateLimits: [], changed: ['rateLimits'] })
+
+  expect(toasts.filter(t => /5 h/.test(t))).toHaveLength(1)
+  expect(toasts.filter(t => /semanal/.test(t))).toHaveLength(0)
+
+  const ui = await $.ui.mount(PANE)
+  const text = (await ui.find({ type: 'Text', text: /% usado/ }))?.text ?? ''
+  expect(text).toMatch(/85 % usado · 2,00 \$ de ≈2 \$ · se reinicia en 1 h \d+ min/)
+  await ui.unmount()
+})
+
+test('without rate limits the bar is 100 % of the spend and says so', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'tokens' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.usage', () => ({ value: { rateLimits: [] } as never }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Text', text: /límite no disponible/ })).toBeTruthy()
+  await ui.unmount()
+})
+
+test('other sessions fill the 5 h bar; the week counts from resetsAt', async ($, on) => {
+  const at = (ms: number) => new Date(Date.now() - ms).toISOString()
+  const reset5 = new Date(Date.now() + 3_600_000).toISOString() // window began 4 h ago
+  const reset7 = new Date(Date.now() + 86_400_000).toISOString() // week began 6 d ago
+  const u = { input_tokens: 1_000_000 }
+  // 3 h ago: in both windows; 5 d ago: week only; 6.5 d ago: before the week window
+  const text = [
+    line('a', 'claude-sonnet-5-5', at(3 * 3_600_000), u),
+    line('b', 'claude-sonnet-5-5', at(5 * 86_400_000), u),
+    line('c', 'claude-sonnet-5-5', at(6.5 * 86_400_000), u),
+  ].join('\n')
+  on('command.register', () => ({ value: { command: 'tokens' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.after', () => ({ value: undefined }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('env.get', () => ({ value: '/h' }))
+  on('fs.list', () => ({ value: [{ name: 's.jsonl', kind: 'file', size: text.length, mtimeMs: Date.now(), isLink: false }] }))
+  on('fs.read', () => ({ value: text }))
+  on('session.usage', () => ({
+    value: { rateLimits: [{ kind: 'five_hour', percentUsed: 40, resetsAt: reset5 }, { kind: 'seven_day', percentUsed: 20, resetsAt: reset7 }] } as never,
+  }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  // 5 h window: $2 spent by another session (live is empty) of ≈$5
+  expect((await ui.find({ type: 'Text', text: /otras sesiones/ }))?.text).toMatch(/otras sesiones \$2\.00/)
+  expect((await ui.find({ type: 'Text', text: /40 % usado/ }))?.text).toMatch(/2,00 \$ de ≈5 \$/)
+  // week: a and b only ($4) of ≈$20
+  expect((await ui.find({ type: 'Text', text: /20 % usado/ }))?.text).toMatch(/4,00 \$ de ≈20 \$/)
+  await ui.unmount()
+})
+
+test("the live session own transcript never counts as otras sesiones", async ($, on) => {
+  const reset5 = new Date(Date.now() + 3_600_000).toISOString()
+  const ts = new Date(Date.now() - 3_600_000).toISOString()
+  const text = line('c', 'claude-sonnet-5-5', ts, { input_tokens: 1_000_000 })
+  on('command.register', () => ({ value: { command: 'tokens' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('clock.after', () => ({ value: undefined }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('env.get', () => ({ value: '/h' }))
+  on('session.id', () => ({ value: 'cur' }))
+  // a resumed session: its own file is on disk, $2 each
+  on('fs.list', () => ({ value: ['cur.jsonl', 'old.jsonl'].map(name => ({ name, kind: 'file' as const, size: text.length, mtimeMs: Date.now(), isLink: false })) }))
+  on('fs.read', (_, a) => ({ value: String(a.path).endsWith('old.jsonl') ? text.replace('"c"', '"o"') : text }))
+  on('session.usage', () => ({ value: { rateLimits: [{ kind: 'five_hour', percentUsed: 40, resetsAt: reset5 }] } as never }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  // only old.jsonl counts: $2, not $4
+  expect((await ui.find({ type: 'Text', text: /otras sesiones/ }))?.text).toMatch(/otras sesiones \$2\.00$/)
+  await ui.unmount()
+})
+
+test('calibration: a point needs a rise in the same reset and spend; 3 points to count', async () => {
+  const at = (pct: number, cost: number, r = '2026-12-05T00:00:00Z') => ({ pct, resetsAt: r, cost })
+  // first reading, a drop and a new reset only re-base
+  expect(nextPoint(undefined, at(10, 0)).point).toBeUndefined()
+  expect(nextPoint(at(10, 0), at(8, 1)).point).toBeUndefined()
+  expect(nextPoint(at(10, 0), at(12, 1, '2026-12-12T00:00:00Z')).point).toBeUndefined()
+  // same %: the baseline stays, so the dollars keep piling up
+  expect(nextPoint(at(10, 0), at(10, 3)).last).toEqual(at(10, 0))
+  // a rise with no Claude Code spend is not evidence
+  expect(nextPoint(at(10, 2), at(12, 2)).point).toBeUndefined()
+  // a rise of 2 points with $4 spent
+  expect(nextPoint(at(10, 1), at(12, 5)).point).toEqual({ dp: 2, dc: 4 })
+  // the resetsAt wobbling by seconds is the same window
+  expect(nextPoint(at(10, 0), at(11, 1, '2026-12-05T00:00:20Z')).point).toEqual({ dp: 1, dc: 1 })
+  const p = { dp: 2, dc: 4 }
+  expect(perPctOf([p, p])).toBe(0)
+  expect(perPctOf([p, p, { dp: 1, dc: 1 }])).toBe(9 / 5)
+})
+
+const mountCal = async (on: Parameters<TestBody>[1], opts: { store: Map<string, unknown>; pct: () => number }) => {
+  const resetsAt = new Date(Date.now() + 86_400_000).toISOString()
+  on('command.register', () => ({ value: { command: 'tokens' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('turn.complete', () => ({ text: '' }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('store.get', (_, a) => ({ value: opts.store.get(a.key) }))
+  on('store.set', (_, a) => {
+    opts.store.set(a.key, a.value)
+
+    return { value: undefined }
+  })
+  on('session.usage', () => ({ value: { rateLimits: [{ kind: 'seven_day', percentUsed: opts.pct(), resetsAt }] } as never }))
+}
+const turn = ($: { turn: { complete: (i: never) => Promise<unknown> } }) =>
+  $.turn.complete({
+    answer: '', durationMs: 1, isAborted: false, turnId: 't', reason: 'answer',
+    usage: { input_tokens: 1_000_000, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, model: 'claude-sonnet-5-5' },
+  } as never)
+
+test('calibrating until 3 points; then CC and Resto bars and the estimated cap use them, stored', async ($, on) => {
+  const store = new Map<string, unknown>()
+  let pct = 10
+  await mountCal(on, { store, pct: () => pct })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  for (const n of [1, 2]) {
+    pct += 2
+    await turn($ as never) // $2 live and +2 % each
+    expect((store.get('cal-seven_day') as unknown[]).length).toBe(n)
+  }
+  let ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Text', text: /calibrando/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /se calcula comparando/ })).toBeTruthy()
+  await ui.unmount()
+
+  pct += 2
+  await turn($ as never)
+  expect((store.get('cal-seven_day') as unknown[]).length).toBe(3)
+  ui = await $.ui.mount(PANE)
+  // $1 per 1 %: $6 of Claude Code = 6 %; the account is at 16 %, so Resto = 10 %
+  expect((await ui.find({ type: 'Text', text: /^6 % del tope/ }))?.text).toBe('6 % del tope semanal')
+  expect((await ui.find({ type: 'Text', text: /^10 % del tope/ }))?.text).toBe('10 % del tope semanal')
+  expect((await ui.find({ type: 'Text', text: /16 % usado/ }))?.text).toMatch(/6,00 \$ de ≈100 \$/)
+  expect(await ui.find({ type: 'Text', text: /calibrando/ })).toBeFalsy()
+  await ui.unmount()
+})
+
+test('overlapping readings give one calibration point', async ($, on) => {
+  const store = new Map<string, unknown>()
+  let pct = 10
+  await mountCal(on, { store, pct: () => pct })
+  on('session.measure', (_, e) => ({ changed: e.changed }))
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  pct = 12
+  // no await between them: both would read the same baseline
+  await Promise.all([
+    $.session.measure({ context: {} as never, rateLimits: [], changed: ['rateLimits'] }),
+    turn($ as never),
+  ])
+  expect((store.get('cal-seven_day') as unknown[]).length).toBe(1)
+})
+
+test('a stored calibration loads at session start; Resto never goes below 0', async ($, on) => {
+  // 0,5 $ per 1 %: the $2 of this session is 4 %, above the account 3 %
+  const store = new Map<string, unknown>([['cal-seven_day', [1, 2, 3].map(() => ({ dp: 2, dc: 1 }))]])
+  await mountCal(on, { store, pct: () => 3 })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await turn($ as never)
+  const ui = await $.ui.mount(PANE)
+  expect((await ui.find({ type: 'Text', text: /^4 % del tope/ }))?.text).toBe('4 % del tope semanal')
+  expect((await ui.find({ type: 'Text', text: /^0 % del tope/ }))?.text).toBe('0 % del tope semanal')
+  await ui.unmount()
 })

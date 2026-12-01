@@ -15,7 +15,7 @@ Plugin de Claude Code que asigna cada tarea al modelo adecuado según su dificul
 | `skills/ver-video/` | — | `/ver-video <ruta o URL>`: fotogramas con marca de tiempo + transcripción (subtítulos o whisper.cpp local). Requiere FFmpeg; yt-dlp para enlaces; whisper.cpp para audio sin subtítulos |
 
 ## Panel de uso de tokens
-Un panel lateral muestra el consumo de tokens con dos barras, «Sesión actual» y «Últimos 7 días», repartido por grupos: principal, explorador, implementador, revisor y otros. Incluye el coste estimado en USD, calculado con una tabla fija de precios en `hooks/prices.ts` (actualízala si cambian las tarifas). `/tokens` lo reabre. Requiere una versión de Claude Code con soporte de mods.
+Un panel lateral muestra el consumo de tokens con dos barras, «Sesión actual» y «Semana», repartido por grupos: principal, explorador, implementador, revisor y otros. Incluye el coste estimado en USD, calculado con una tabla fija de precios en `hooks/prices.ts` (actualízala si cambian las tarifas). Con suscripción, cada barra ocupa el límite de su ventana (5 horas y semanal): muestra el % usado, un tope estimado en USD, cuánto falta para el reinicio y el gasto de otras sesiones; a partir del 80 % se marca en rojo y avisa una vez. Además, tres barras semanales: «Cuenta» (el % exacto), «Claude Code (este PC)» y «Resto» (chats, Cowork y otros dispositivos); estas dos son estimaciones que se calibran solas comparando lo que gasta Claude Code con lo que sube el % semanal, y muestran «calibrando…» hasta tener datos. Sin datos de límite, las barras muestran solo el gasto. `/tokens` lo reabre. Requiere una versión de Claude Code con soporte de mods.
 
 ## Instalación (en cualquier ordenador)
 Dentro de Claude Code:

@@ -1,14 +1,14 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-12-01 · commit 99da8f7_
+_Última actualización: 2026-12-02 · commit c9e9180_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.5.0** (añade el panel de uso de tokens), integrada y revisada sin commit; v1.4.0 publicada.
+- Fase: desarrollo. Versión: **v1.6.0** (límites del plan en el panel), sin commit; v1.5.0 publicada e instalada.
 - Publicado: https://github.com/Danoob0/claude-skills (público, `main`), instalado en este PC en la v1.5.0 (2026-12-01, scope user).
-- En curso: publicar la v1.5.0; el panel aún no se ha visto funcionando en la app.
+- En curso: publicar la v1.6.0; el panel aún no se ha visto funcionando en la app.
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
@@ -42,6 +42,8 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 | D-20 | 2026-11-27 | `/map` v1.3.0: límite en KB, commit en la cabecera, Lecciones, pasos hechos al Historial, regla de privacidad | El ROADMAP real crecía a 9 KB y se quedaba viejo | Mantener límite en líneas |
 | D-21 | 2026-11-30 | Skill `ver-video` (v1.4.0): FFmpeg para fotogramas, yt-dlp para enlaces, subtítulos o whisper.cpp (CPU, `ggml-small`) para el audio; script en Node | Ver vídeos locales y de YouTube sin servicios en la nube | Python (no instalado); whisper por GPU (no hay binario Vulkan para Windows) |
 | D-22 | 2026-12-01 | Panel lateral de uso (mod en el plugin, v1.5.0): barras de sesión (en directo) y 7 días (.jsonl de todos los proyectos), por agente, en USD estimados con tabla fija; se abre al iniciar y con `/tokens` | Comprobar D-1 sin servicios externos | Tokens brutos; solo sesión; mod personal fuera del repo |
+| D-23 | 2026-12-02 | v1.6.0: barras escaladas al límite del plan (`rateLimits` five_hour/seven_day: % y reinicio), tope estimado ≈ gasto ÷ %, «otras sesiones» por id de sesión, semana desde el reinicio, alerta ≥ 80 % | La app da % y reinicio, no topes absolutos | Sin límite; tope fijo por plan; avisos sin color |
+| D-24 | 2026-12-02 | v1.6.0: barras semanales Cuenta (exacta) / Claude Code ≈ / Resto ≈ (chats, Cowork, otros); «$ por 1 %» calibrado con Δ% vs Δ$ en directo, en `$.store` | La API no desglosa por producto y chats/Cowork no dejan uso local | Leer la web de uso con la sesión del usuario; % a mano |
 
 ## Alternativas descartadas
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
@@ -68,6 +70,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 ## Historial
 - 2026-11: v1.1–v1.4 (D-1 a D-21): equipo, `/map`, `/scan`, `/lider` probado en sesión nueva, `ver-video` probada en local, YouTube y whisper.
 - 2026-12-01: Panel de uso de tokens (D-22): mod revisado (2 rondas, 8/8 tests) e integrado en el plugin como v1.5.0 (revisor ✅).
+- 2026-12-02: v1.6.0 con límites del plan y barras por producto (D-23, D-24), revisor ✅ tras 4 rondas, 20/20 tests; sin verlo aún en la app.
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.
