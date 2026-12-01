@@ -7,7 +7,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 
 ## Estado actual
 - Fase: desarrollo. Versión: **v1.5.0** (añade el panel de uso de tokens), integrada y revisada sin commit; v1.4.0 publicada.
-- Publicado: https://github.com/Danoob0/claude-skills (público, `main`), instalado en este PC en la v1.3.0 (falta actualizar a la v1.4.0).
+- Publicado: https://github.com/Danoob0/claude-skills (público, `main`), instalado en este PC en la v1.5.0 (2026-12-01, scope user).
 - En curso: publicar la v1.5.0; el panel aún no se ha visto funcionando en la app.
 
 ## Contexto técnico
@@ -47,7 +47,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
-- [ ] Commit y push de la v1.5.0; actualizar el plugin en este PC y comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
+- [ ] Comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
 - [ ] Añadir `author` y LICENSE (los pide `plugin validate` para el directorio).
 - [ ] Revisar `hooks/prices.ts` cuando cambien los precios.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
