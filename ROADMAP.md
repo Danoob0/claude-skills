@@ -1,12 +1,12 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-12-02 · commit 51f6d4f_
+_Última actualización: 2026-12-19 · commit 72af69c_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.7.0** (MCP tia/robo/sw en el plugin), publicada e instalada en este PC (los tres MCP conectan, `claude mcp list`).
+- Fase: desarrollo. Versión: **v1.7.1** (delegación y revisión ajustadas, D-26), publicada e instalada en este PC. Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
 - Publicado: https://github.com/Danoob0/claude-skills (público, `main`).
 - En curso: probar los MCP en un PC de clase.
 
@@ -54,8 +54,8 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
-- [ ] Instalar `superpowers@claude-skills`, desactivar el superpowers sincronizado en los ajustes de plugins de claude.ai y comprobar en sesión nueva que el texto inyectado ya no lleva `EXTREMELY_IMPORTANT`.
-- [ ] Probar la v1.7.0 en un PC de clase (usuario en el grupo «Siemens TIA Openness»).
+- [ ] Comparar en `/tokens` el gasto del explorador y del revisor antes y después de D-26.
+- [ ] Probar la v1.7.1 en un PC de clase (usuario en el grupo «Siemens TIA Openness»).
 - [ ] Comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
 - [ ] Añadir `author` y LICENSE (los pide `plugin validate` para el directorio).
 - [ ] Revisar `hooks/prices.ts` cuando cambien los precios.
@@ -66,7 +66,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - ¿Aceptar la evaluación del 2026-11-26? Propuesta: OmniRoute no; Graphify solo en repos grandes; Agent Skills no (se solapa con superpowers y `/map`).
 
 ## Lecciones
-- Actualizar un plugin son dos pasos: `/plugin marketplace update claude-skills` **y** `/plugin update equipo-modelos@claude-skills`; después, sesión nueva.
+- Actualizar un plugin son dos pasos: `/plugin marketplace update claude-skills` **y** `/plugin update equipo-modelos@claude-skills`; después, sesión nueva. Si la versión no cambia, `/plugin update` no baja nada aunque haya commits nuevos.
 - El CLI `claude` no está en el PATH; el de la app está en `%LOCALAPPDATA%\Claude-Data\...\claude-code\<versión>\claude.exe`.
 - Los plugins sincronizados desde claude.ai no están en `settings.json`: se quitan en los ajustes de plugins de claude.ai.
 - Los agentes del plugin se llaman con prefijo (`equipo-modelos:explorador`); el nombre corto puede no resolverse.
@@ -80,6 +80,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - 2026-12-01: Panel de uso de tokens (D-22): mod revisado (2 rondas, 8/8 tests) e integrado en el plugin como v1.5.0 (revisor ✅).
 - 2026-12-02: v1.6.0 con límites del plan y barras por producto (D-23, D-24), revisor ✅ tras 4 rondas, 20/20 tests; publicada en GitHub, sin verlo aún en la app.
 - 2026-12-02: v1.7.0 con los MCP en el plugin (D-25): 147 archivos idénticos al origen, `initialize` responde en los tres, revisor ✅, publicada.
+- 2026-12-19: Auditoría de prompts. v1.7.1 con D-26 (delegar solo lecturas amplias, revisor solo en cambios no triviales) y fork de superpowers (D-27): instalado y comprobado en sesión nueva, sin `EXTREMELY_IMPORTANT`.
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.

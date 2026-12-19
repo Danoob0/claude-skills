@@ -29,7 +29,10 @@ Dentro de Claude Code:
 ```
 /plugin marketplace add Danoob0/claude-skills
 /plugin install equipo-modelos@claude-skills
+/plugin install superpowers@claude-skills
 ```
+
+`superpowers` es opcional (ver «superpowers (fork)»); si lo instalas, desactiva el superpowers original.
 
 Para que el líder dirija la sesión, escribe `/lider` (o `/lider <objetivo>`) en cualquier sesión. Solo se activa cuando tú lo pides. Desde la terminal también puedes arrancar ya con él: `claude --agent equipo-modelos:lider-proyecto`.
 
@@ -41,9 +44,12 @@ Las sesiones web solo ven el repositorio del proyecto. Para usar el plugin allí
   "extraKnownMarketplaces": {
     "claude-skills": { "source": { "source": "github", "repo": "Danoob0/claude-skills" } }
   },
-  "enabledPlugins": { "equipo-modelos@claude-skills": true }
+  "enabledPlugins": {
+    "equipo-modelos@claude-skills": true,
+    "superpowers@claude-skills": true
+  }
 }
 ```
 
 ## Actualizar
-Edita los archivos, sube la versión en `.claude-plugin/plugin.json` y `marketplace.json`, haz push y, en cada ordenador, ejecuta `/plugin marketplace update claude-skills`.
+Edita los archivos, sube la versión en `.claude-plugin/plugin.json` y `marketplace.json`, haz push y, en cada ordenador, ejecuta `/plugin marketplace update claude-skills` y luego `/plugin update equipo-modelos@claude-skills` (o `superpowers@claude-skills`). Sin subir la versión, `/plugin update` no baja los cambios.
