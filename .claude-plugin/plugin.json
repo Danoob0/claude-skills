@@ -1,7 +1,7 @@
 {
   "name": "equipo-modelos",
-  "version": "1.8.0",
-  "description": "Equipo de agentes por nivel de dificultad (explorador Haiku, implementador y revisor Sonnet, líder Opus con /lider), la skill /map para llevar un ROADMAP.md del proyecto /scan skills para auditar la seguridad de las extensiones y /ver-video para ver vídeos locales o de YouTube, y un panel lateral con el uso de tokens por agente (/tokens), más los MCP tia, robo y sw (TIA Portal, robot y SolidWorks, solo Windows).",
+  "version": "1.9.0",
+  "description": "Equipo de agentes por nivel de dificultad (explorador Haiku, implementador y revisor Sonnet, líder Opus con /lider), la skill /map para llevar un ROADMAP.md del proyecto /scan skills para auditar la seguridad de las extensiones y /ver-video para ver vídeos locales o de YouTube, un panel lateral con el uso de tokens por agente (/tokens) y un botón «Mejorar» sobre la caja de mensajes que reescribe el prompt con Haiku, más los MCP tia, robo y sw (TIA Portal, robot y SolidWorks, solo Windows).",
   "types": "./types/index.d.ts",
   "mcpServers": {
     "tia":  { "command": "${CLAUDE_PLUGIN_ROOT}/mcp/tia/TiaMcp.exe" },

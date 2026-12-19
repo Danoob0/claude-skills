@@ -1,21 +1,21 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-12-19 · commit 72af69c_
+_Última actualización: 2026-12-20 · commit bb346fe_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.7.1** (delegación y revisión ajustadas, D-26), publicada e instalada en este PC. Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
+- Fase: desarrollo. Versión: **v1.9.0** (botón «Mejorar», D-28), en commit; v1.8.0 (panel, D-29) publicada. Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
 - Publicado: https://github.com/Danoob0/claude-skills (público, `main`).
-- En curso: probar los MCP en un PC de clase; mod `mejorar-prompt` (D-28) funciona en dev-mods, falta meterlo en el plugin; rediseño del panel de uso (D-29) v1.8.0 vista en la terminal con `--plugin-dir` y en commit; falta publicar (push).
+- En curso: probar los MCP en un PC de clase; publicar v1.9.0 y comprobarla instalada (quitar antes la copia de `mejorar-prompt` en dev-mods).
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
 - Estructura:
   - `.claude-plugin/`: `plugin.json` y `marketplace.json` (plugin en la raíz, `source: "./"`).
   - `agents/`: `explorador` (Haiku), `implementador` (Sonnet), `revisor` (Sonnet), `lider-proyecto` (Opus).
-  - `hooks/` + `types/`: mod del panel de uso (`register.tsx`, `usage.ts`, precios en `prices.ts`, test `register.test.tsx`).
+  - `hooks/` + `types/`: mod del panel de uso (`register.tsx`, `usage.ts`, precios en `prices.ts`, test `register.test.tsx`) y el botón «Mejorar» (D-28: hooks en `register.tsx`, lógica en `mejorar.ts`, instrucciones para Haiku en `mejorar-rewrite.ts`, tests `mejorar*.test.ts(x)`). Un plugin admite un solo módulo de hooks.
   - `mcp/`: binarios net48 de los MCP `tia`, `robo`, `sw` (sin `.pdb`), declarados en `plugin.json` con `${CLAUDE_PLUGIN_ROOT}`. Actualizar: recompilar en su proyecto de origen, copiar `bin\Release\net48` sin `.pdb` y subir la versión.
   - `plugins/superpowers/`: fork de obra/superpowers 7.0.2 (MIT), segundo plugin del marketplace (D-27). Solo cambian `skills/using-superpowers/SKILL.md` y la línea `session_context` de `hooks/session-start`; LF obligatorio (`.gitattributes`).
   - `skills/`: `lider`, `map`, `scan` (patrones en `scan/references/patrones.md`), `ver-video` (script Node `ver-video/scripts/ver-video.mjs`).
@@ -56,8 +56,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
-- [ ] Publicar la v1.8.0 (push, `/plugin marketplace update`, `/plugin update`) y verla en la app.
-- [ ] Tras el commit del panel v1.8.0: meter `mejorar-prompt` (D-28) en el plugin como v1.9.0 (estado bajo `equipo-modelos` en `types/index.d.ts`, módulo en `hooks.json`, quitarlo de dev-mods para no cargarlo dos veces).
+- [ ] Publicar la v1.9.0 (push, `/plugin marketplace update`, `/plugin update`), quitar la copia de dev-mods y ver el panel v1.8.0 y el botón «Mejorar» en la app.
 - [ ] Comparar en `/tokens` el gasto del explorador y del revisor antes y después de D-26.
 - [ ] Probar la v1.7.1 en un PC de clase (usuario en el grupo «Siemens TIA Openness»).
 - [ ] Comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
@@ -88,6 +87,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - 2026-12-19: Auditoría de prompts. v1.7.1 con D-26 (delegar solo lecturas amplias, revisor solo en cambios no triviales) y fork de superpowers (D-27): instalado y comprobado en sesión nueva, sin `EXTREMELY_IMPORTANT`.
 - 2026-12-20: Panel de uso rediseñado (D-29), v1.8.0: medidores «te queda», secciones plegables. 2 tareas, revisor ✅ (un fallo corregido: `view` sin declarar en `types/`), 24/24 tests, `validate` pasa con los avisos de siempre.
 - 2026-12-20: Mod `mejorar-prompt` (D-28): 12/12 tests, revisor ✅ (1 Important + 2 subidos, arreglados); el botón funciona en la app; atajo de teclado descartado.
+- 2026-12-20: v1.9.0: `mejorar-prompt` integrado en el plugin (hooks en `register.tsx`, atoms `mejorarHasText`/`mejorarIsBusy`), 36/36 tests.
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.

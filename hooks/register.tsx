@@ -6,8 +6,12 @@ import {
   addUsage, emptyTotals, fmtCap, fmtCost, fmtReset, fmtTokens, GROUPS, groupOf, levelColor, MAX_POINTS, MIN_POINTS, nextPoint,
   perPctOf, plus, scanJsonl, sumCost, WARN, windowStarts,
 } from './usage'
+import { mejorar, track } from './mejorar'
 
 const PANE = 'uso-tokens'
+// mejorar-prompt: same refs as in mejorar.ts (the state scan wants each file's atoms declared in it).
+const hasText = atom({ plugin: 'equipo-modelos', key: 'mejorarHasText' } as const, false)
+const isBusy = atom({ plugin: 'equipo-modelos', key: 'mejorarIsBusy' } as const, false)
 const CHUNK = 3 * 1024 * 1024 // under fs.read's 4 MiB cap
 // Change the tag when the stored fields change.
 const live = atom({ plugin: 'equipo-modelos', key: 'live' } as const, emptyTotals(), { shape: 'live-1' })
@@ -189,6 +193,33 @@ async function refresh($: EngineInterface): Promise<void> {
 }
 
 export const register: Register = on => {
+  // mejorar-prompt (D-28): track whether the draft has text, and draw the «✨ Mejorar» row above the prompt.
+  on('prompt.edit', async ($, e, next) => {
+    const box = await next(e)
+    await track($, box.text)
+
+    return box
+  })
+
+  on('prompt.change', async ($, e, next) => {
+    await track($, e.text)
+
+    return next(e)
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.props.hasSurvey || !(await read($, hasText))) return next(e)
+
+    const { Box, Button } = $.ui.resolve(e)
+    const busy = await read($, isBusy)
+
+    return (
+      <Box>
+        <Button key="mejorar" label={busy ? 'Mejorando…' : '✨ Mejorar'} onPress={() => mejorar($)} />
+      </Box>
+    )
+  })
+
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'tokens', description: 'Show the token usage pane' })
     await update($, live, () => emptyTotals())
