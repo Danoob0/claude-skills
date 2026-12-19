@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
 
 import { priceOf } from './prices'
-import { addUsage, emptyTotals, fmtCap, fmtCost, groupOf, nextPoint, perPctOf, scanJsonl, widths, windowStarts } from './usage'
+import { addUsage, emptyTotals, fmtCap, fmtCost, groupOf, levelColor, nextPoint, perPctOf, scanJsonl, widths, windowStarts } from './usage'
 
 const line = (id: string, model: string, ts: string, usage: object) =>
   JSON.stringify({ timestamp: ts, message: { id, model, usage } })
@@ -90,6 +90,7 @@ test('a subagent turn lands in its group and shows in the pane', async ($, on) =
     plugin: 'equipo-modelos', component: 'Pane', requestId: 'uso-tokens', surface: 'desktop',
     props: { title: 'Uso de tokens', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
   })
+  await ui.press({ key: 'toggle-agents' })
   expect((await ui.find({ key: 's-explorador' }))?.text).toMatch(/explorador \$2\.00 100%/)
   await ui.unmount()
 })
@@ -111,6 +112,7 @@ test('a failing agent.list still counts the turn, under otros', async ($, on) =>
     plugin: 'equipo-modelos', component: 'Pane', requestId: 'uso-tokens', surface: 'desktop',
     props: { title: 'Uso de tokens', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
   })
+  await ui.press({ key: 'toggle-agents' })
   expect((await ui.find({ key: 's-otros' }))?.text).toMatch(/otros \$2\.00 100%/)
   await ui.unmount()
 })
@@ -190,8 +192,9 @@ test('the pane shows % used, cap and reset; the alert toasts once per reset', as
   expect(toasts.filter(t => /semanal/.test(t))).toHaveLength(0)
 
   const ui = await $.ui.mount(PANE)
-  const text = (await ui.find({ type: 'Text', text: /% usado/ }))?.text ?? ''
-  expect(text).toMatch(/85 % usado · 2,00 \$ de ≈2 \$ · se reinicia en 1 h \d+ min/)
+  expect((await ui.find({ type: 'Text', text: /te queda/ }))?.text).toBe('te queda 15 %')
+  expect((await ui.find({ key: 's-cap' }))?.text).toMatch(/2,00 \$ de ≈2 \$/)
+  expect(await ui.find({ type: 'Text', text: /se reinicia en 1 h \d+ min/ })).toBeTruthy()
   await ui.unmount()
 })
 
@@ -232,11 +235,12 @@ test('other sessions fill the 5 h bar; the week counts from resetsAt', async ($,
 
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'toggle-agents' })
   // 5 h window: $2 spent by another session (live is empty) of ≈$5
   expect((await ui.find({ type: 'Text', text: /otras sesiones/ }))?.text).toMatch(/otras sesiones \$2\.00/)
-  expect((await ui.find({ type: 'Text', text: /40 % usado/ }))?.text).toMatch(/2,00 \$ de ≈5 \$/)
+  expect((await ui.find({ key: 's-cap' }))?.text).toMatch(/2,00 \$ de ≈5 \$/)
   // week: a and b only ($4) of ≈$20
-  expect((await ui.find({ type: 'Text', text: /20 % usado/ }))?.text).toMatch(/4,00 \$ de ≈20 \$/)
+  expect((await ui.find({ key: 'w-cap' }))?.text).toMatch(/4,00 \$ de ≈20 \$/)
   await ui.unmount()
 })
 
@@ -258,8 +262,32 @@ test("the live session own transcript never counts as otras sesiones", async ($,
 
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'toggle-agents' })
   // only old.jsonl counts: $2, not $4
   expect((await ui.find({ type: 'Text', text: /otras sesiones/ }))?.text).toMatch(/otras sesiones \$2\.00$/)
+  await ui.unmount()
+})
+
+test('levelColor: green under 60, yellow to 79, red from 80', async () => {
+  expect(levelColor(0)).toBe('green'); expect(levelColor(59)).toBe('green')
+  expect(levelColor(60)).toBe('yellow'); expect(levelColor(79)).toBe('yellow')
+  expect(levelColor(80)).toBe('red'); expect(levelColor(140)).toBe('red')
+})
+
+test('meter clamps: 0 % shows 100 left, 130 % shows 0 left', async ($, on) => {
+  const resetsAt = new Date(Date.now() + 90 * 60_000).toISOString()
+  on('command.register', () => ({ value: { command: 'tokens' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('session.usage', () => ({
+    value: { rateLimits: [{ kind: 'five_hour', percentUsed: 0, resetsAt }, { kind: 'seven_day', percentUsed: 130, resetsAt }] } as never,
+  }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Text', text: /^te queda 100 %$/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /^te queda 0 %$/ })).toBeTruthy()
   await ui.unmount()
 })
 
@@ -314,6 +342,7 @@ test('calibrating until 3 points; then CC and Resto bars and the estimated cap u
     expect((store.get('cal-seven_day') as unknown[]).length).toBe(n)
   }
   let ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'toggle-products' })
   expect(await ui.find({ type: 'Text', text: /calibrando/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /se calcula comparando/ })).toBeTruthy()
   await ui.unmount()
@@ -321,11 +350,11 @@ test('calibrating until 3 points; then CC and Resto bars and the estimated cap u
   pct += 2
   await turn($ as never)
   expect((store.get('cal-seven_day') as unknown[]).length).toBe(3)
-  ui = await $.ui.mount(PANE)
+  ui = await $.ui.mount(PANE) // the section stays open from the first mount
   // $1 per 1 %: $6 of Claude Code = 6 %; the account is at 16 %, so Resto = 10 %
   expect((await ui.find({ type: 'Text', text: /^6 % del tope/ }))?.text).toBe('6 % del tope semanal')
   expect((await ui.find({ type: 'Text', text: /^10 % del tope/ }))?.text).toBe('10 % del tope semanal')
-  expect((await ui.find({ type: 'Text', text: /16 % usado/ }))?.text).toMatch(/6,00 \$ de ≈100 \$/)
+  expect((await ui.find({ key: 'w-cap' }))?.text).toMatch(/6,00 \$ de ≈100 \$/)
   expect(await ui.find({ type: 'Text', text: /calibrando/ })).toBeFalsy()
   await ui.unmount()
 })
@@ -352,7 +381,55 @@ test('a stored calibration loads at session start; Resto never goes below 0', as
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
   await turn($ as never)
   const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'toggle-products' })
   expect((await ui.find({ type: 'Text', text: /^4 % del tope/ }))?.text).toBe('4 % del tope semanal')
   expect((await ui.find({ type: 'Text', text: /^0 % del tope/ }))?.text).toBe('0 % del tope semanal')
+  await ui.unmount()
+})
+
+test('sections start folded and toggle; state survives reopening, resets on a new session', async ($, on) => {
+  const reset7 = new Date(Date.now() + 86_400_000).toISOString()
+  on('command.register', () => ({ value: { command: 'tokens' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('session.usage', () => ({ value: { rateLimits: [{ kind: 'seven_day', percentUsed: 20, resetsAt: reset7 }] } as never }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  let ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Text', text: /del tope/ })).toBeFalsy()
+  expect((await ui.find({ key: 'toggle-products' }))?.text).toBe('▸ Por producto')
+  await ui.press({ key: 'toggle-products' })
+  expect(await ui.find({ type: 'Text', text: /del tope/ })).toBeTruthy()
+  expect((await ui.find({ key: 'toggle-products' }))?.text).toBe('▾ Por producto')
+  await ui.unmount()
+
+  ui = await $.ui.mount(PANE)
+  expect((await ui.find({ key: 'toggle-products' }))?.text).toBe('▾ Por producto')
+  await ui.unmount()
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  ui = await $.ui.mount(PANE)
+  expect((await ui.find({ key: 'toggle-products' }))?.text).toBe('▸ Por producto')
+  expect(await ui.find({ type: 'Text', text: /del tope/ })).toBeFalsy()
+  await ui.unmount()
+})
+
+test('no weekly limit: week says no limit, no product toggle; narrow pane renders', async ($, on) => {
+  const reset5 = new Date(Date.now() + 3_600_000).toISOString()
+  on('command.register', () => ({ value: { command: 'tokens' } }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('session.usage', () => ({ value: { rateLimits: [{ kind: 'five_hour', percentUsed: 40, resetsAt: reset5 }] } as never }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({
+    plugin: 'equipo-modelos', component: 'Pane', requestId: 'uso-tokens', surface: 'desktop',
+    props: { title: 'Uso de tokens', isFocused: false, bodyColumns: 12, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
+  })
+  expect(await ui.find({ type: 'Text', text: /te queda/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /límite no disponible/ })).toBeTruthy()
+  expect(await ui.find({ key: 'toggle-products' })).toBeFalsy()
   await ui.unmount()
 })

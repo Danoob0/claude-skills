@@ -138,6 +138,10 @@ export function fmtReset(resetsAt: string, now: number): string {
   return `${Math.floor(min / 60)} h ${min % 60} min`
 }
 
+export const WARN = 80
+/** Meter color by share used: green < 60, yellow 60-79, red from WARN. */
+export const levelColor = (pct: number): 'green' | 'yellow' | 'red' => (pct >= WARN ? 'red' : pct >= 60 ? 'yellow' : 'green')
+
 export const MIN_POINTS = 3
 export const MAX_POINTS = 20
 const minuteOf = (r: string) => Math.round(Date.parse(r) / 60_000)

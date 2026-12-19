@@ -8,7 +8,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 ## Estado actual
 - Fase: desarrollo. Versión: **v1.7.1** (delegación y revisión ajustadas, D-26), publicada e instalada en este PC. Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
 - Publicado: https://github.com/Danoob0/claude-skills (público, `main`).
-- En curso: probar los MCP en un PC de clase.
+- En curso: probar los MCP en un PC de clase; mod `mejorar-prompt` (D-28) funciona en dev-mods, falta meterlo en el plugin; rediseño del panel de uso (D-29) v1.8.0 vista en la terminal con `--plugin-dir` y en commit; falta publicar (push).
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
@@ -49,11 +49,15 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 | D-25 | 2026-12-02 | v1.7.0: MCP `tia`, `robo`, `sw` como binarios en `mcp/` del plugin (el usuario acepta que sean públicos) | PCs de clase: instalar el plugin y listo | Apuntar a una copia compilada por PC (variable de entorno); descargar de una release |
 | D-26 | 2026-12-19 | Delegar en el explorador solo lecturas amplias; el revisor, solo para cambios no triviales | Auditoría de prompts: en Opus 5.5 delegar unas pocas lecturas y revisar cada tarea con otro subagente multiplica coste y turnos | «SIEMPRE» delegar y revisar cada tarea (D-1, D-19) |
 | D-27 | 2026-12-19 | Fork de superpowers 7.0.2 en `plugins/superpowers/` (segundo plugin del marketplace) con `using-superpowers` y su hook sin lenguaje de presión; sustituye al sincronizado desde claude.ai | El texto inyectado en cada sesión («1% chance», «ABSOLUTELY MUST») hacía abrir skills sin necesidad; la copia sincronizada se sobrescribe | Editar la copia sincronizada; desactivar superpowers |
+| D-28 | 2026-12-19 | Mod `mejorar-prompt`: botón «Mejorar» sobre la caja, sin atajo de teclado (Alt+E, Ctrl+Alt+R y Ctrl+Alt+W fallaron); Haiku reordena en Objetivo/Contexto/Resultado/Skills, marca `[falta: …]` y no envía. Se desarrolla en dev-mods y luego entra en el plugin | A los prompts les falta contexto y resultado y repiten; la E sola chocaría con escribir | Tecla E sola; Alt+E / Ctrl+Alt+letra; rellenar contexto leyendo el proyecto |
+| D-29 | 2026-12-20 | Panel de uso rediseñado: medidores Sesión/Semana con «te queda N %», barra de 2 filas en verde/ámbar/rojo (<60/<80/≥80 %) y reinicio; «▸ Por agente» y «▸ Por producto» plegados (estado en un `atom`); «$ de ≈$» al pasar el ratón. Solo cambia el dibujo de `register.tsx` | Ver de un vistazo cuánto queda; el panel estaba recargado | Barra pintada por agente (el color ya no avisaría); pestañas; mod nuevo desde cero (duplica datos y tests) |
 
 ## Alternativas descartadas
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
+- [ ] Publicar la v1.8.0 (push, `/plugin marketplace update`, `/plugin update`) y verla en la app.
+- [ ] Tras el commit del panel v1.8.0: meter `mejorar-prompt` (D-28) en el plugin como v1.9.0 (estado bajo `equipo-modelos` en `types/index.d.ts`, módulo en `hooks.json`, quitarlo de dev-mods para no cargarlo dos veces).
 - [ ] Comparar en `/tokens` el gasto del explorador y del revisor antes y después de D-26.
 - [ ] Probar la v1.7.1 en un PC de clase (usuario en el grupo «Siemens TIA Openness»).
 - [ ] Comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
@@ -74,6 +78,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - yt-dlp necesita un motor de JavaScript para YouTube (`--js-runtimes node:<ruta>`), y pedir subtítulos con `es.*` incluye traducciones automáticas que acaban en HTTP 429.
 - Probar un MCP stdio a mano: mantener stdin abierto unos segundos tras `initialize`; si se cierra al momento, el servidor sale sin contestar.
 - Un mod que no cargó no tiene `.claude-plugin/types/` y sus comandos no existen. Los archivos escritos por subagentes parecen no disparar la recarga en caliente (supuesto).
+- En la app de escritorio, Alt+letra abre el menú de la app y no llega al mod; con teclado español Ctrl+Alt+letra (= AltGr) solo llega a `prompt.edit` si escribe un carácter (Ctrl+Alt+E → €); si no escribe nada, no hay evento. Los stubs de test para llamadas en `$` (`prompt.read`, `model.complete`…) devuelven `{ value }`, y cada evento solo puede registrarse una vez por test.
 
 ## Historial
 - 2026-11: v1.1–v1.4 (D-1 a D-21): equipo, `/map`, `/scan`, `/lider` probado en sesión nueva, `ver-video` probada en local, YouTube y whisper.
@@ -81,6 +86,8 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - 2026-12-02: v1.6.0 con límites del plan y barras por producto (D-23, D-24), revisor ✅ tras 4 rondas, 20/20 tests; publicada en GitHub, sin verlo aún en la app.
 - 2026-12-02: v1.7.0 con los MCP en el plugin (D-25): 147 archivos idénticos al origen, `initialize` responde en los tres, revisor ✅, publicada.
 - 2026-12-19: Auditoría de prompts. v1.7.1 con D-26 (delegar solo lecturas amplias, revisor solo en cambios no triviales) y fork de superpowers (D-27): instalado y comprobado en sesión nueva, sin `EXTREMELY_IMPORTANT`.
+- 2026-12-20: Panel de uso rediseñado (D-29), v1.8.0: medidores «te queda», secciones plegables. 2 tareas, revisor ✅ (un fallo corregido: `view` sin declarar en `types/`), 24/24 tests, `validate` pasa con los avisos de siempre.
+- 2026-12-20: Mod `mejorar-prompt` (D-28): 12/12 tests, revisor ✅ (1 Important + 2 subidos, arreglados); el botón funciona en la app; atajo de teclado descartado.
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.

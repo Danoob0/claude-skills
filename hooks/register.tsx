@@ -3,8 +3,8 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Cal, Group, Lim, Limits, Totals, Week } from '../types'
 import {
-  addUsage, emptyTotals, fmtCap, fmtCost, fmtReset, fmtTokens, GROUPS, groupOf, MAX_POINTS, MIN_POINTS, nextPoint,
-  perPctOf, plus, scanJsonl, sumCost, widths, windowStarts,
+  addUsage, emptyTotals, fmtCap, fmtCost, fmtReset, fmtTokens, GROUPS, groupOf, levelColor, MAX_POINTS, MIN_POINTS, nextPoint,
+  perPctOf, plus, scanJsonl, sumCost, WARN, windowStarts,
 } from './usage'
 
 const PANE = 'uso-tokens'
@@ -17,10 +17,11 @@ const emptyWeek = (): Week => ({
 const week = atom({ plugin: 'equipo-modelos', key: 'week' } as const, emptyWeek(), { shape: 'week-2' })
 const emptyLimits = (): Limits => ({ five: null, seven: null, warned: {}, last: {}, perPct: {} })
 const limits = atom({ plugin: 'equipo-modelos', key: 'limits' } as const, emptyLimits(), { shape: 'limits-2' })
-const WARN = 80
 // resets rounded to the minute: the reported time can wobble by seconds
 const minute = (r?: string) => (r ? Math.round(Date.parse(r) / 60_000) : '')
 const keyOf = (l: Limits) => `${minute(l.five?.resetsAt)}|${minute(l.seven?.resetsAt)}`
+
+const view = atom({ plugin: 'equipo-modelos', key: 'view' } as const, { agents: false, products: false }, { shape: 'view-1' })
 
 const COLORS: Record<Group, string> = {
   principal: 'magenta', explorador: 'green', implementador: 'blue', revisor: 'yellow', otros: 'gray',
@@ -192,6 +193,7 @@ export const register: Register = on => {
     await $.command.register({ name: 'tokens', description: 'Show the token usage pane' })
     await update($, live, () => emptyTotals())
     await update($, week, () => emptyWeek())
+    await update($, view, () => ({ agents: false, products: false }))
     await loadCal($)
     await readLimits($)
     $.ui.open({ id: PANE, title: 'Uso de tokens' }).catch(() => {})
@@ -239,6 +241,7 @@ export const register: Register = on => {
     const { Box, Text, Button } = $.ui.resolve(e)
     const liveNow = await read($, live)
     const w = await read($, week)
+    const open = await read($, view)
     const lim = await read($, limits)
     const now = Date.now()
     const cols = Math.max(10, (e.props.bodyColumns ?? 40) - 2)
@@ -246,59 +249,75 @@ export const register: Register = on => {
     const perOf = (win: Lim | null) => (win === lim.five ? lim.perPct.five_hour : lim.perPct.seven_day)?.v ?? 0
     const cap = (spent: number, win: Lim) => fmtCap(spent, win.pct, perOf(win))
 
-    // `win`: the limit window the bar is measured against (bar = 100 % of it); `other`: spend of other sessions
-    const bar = (id: string, label: string, t: Totals, win: Lim | null, other = 0) => {
-      const shown = GROUPS.filter(k => t[k].cost > 0)
-      const total = sumCost(t)
-      const alert = !!win && win.pct >= WARN
-      const hot = alert ? 'red' : undefined
-      const ws = win
-        ? widths(shown.map(k => t[k].cost), other, win.pct)
-        : (() => {
-            const share = (cost: number) => Math.max(1, Math.floor((cost / total) * 100))
-            return [...shown.map((k, i) => (i === shown.length - 1 ? Math.max(1, 100 - shown.slice(0, i).reduce((n, j) => n + share(t[j].cost), 0)) : share(t[k].cost))), 0]
-          })()
-      return (
-        <Box flexDirection="column" marginBottom={1}>
-          <Text bold color={hot}>{label}</Text>
-          <Box flexDirection="row" width={cols} height={1}>
-            {shown.map((k, i) => (ws[i] ?? 0) > 0 && <Box key={`${id}-bar-${k}`} width={`${ws[i]}%`} backgroundColor={COLORS[k]} />)}
-            {(ws[shown.length] ?? 0) > 0 && <Box key={`${id}-bar-other`} width={`${ws[shown.length]}%`} backgroundColor="white" />}
-            {total === 0 && other === 0 && <Text dimColor>no data</Text>}
-          </Box>
-          {win ? (
-            <Text color={hot}>
-              {win.pct} % usado{cap(total + other, win) && ` · ${cap(total + other, win)}`}
-              {win.resetsAt && ` · se reinicia en ${fmtReset(win.resetsAt, now)}`}
-            </Text>
-          ) : (
+    // "te queda": the bar is clipped to 0-100 (the API can report 0 or more than 100 around a reset)
+    const meter = (id: 's' | 'w', label: string, spent: number, win: Lim | null, resetText: string) => {
+      if (!win) {
+        return (
+          <Box key={`${id}-meter`} flexDirection="column" marginBottom={1}>
+            <Text bold>{label}</Text>
             <Text dimColor>límite no disponible</Text>
-          )}
-          {other > 0 && (
-            <Text>
-              <Text color="white">■ </Text>
-              otras sesiones {fmtCost({ ...t.otros, cost: other, approx: false })}
-            </Text>
-          )}
-          {GROUPS.map(k => {
-            const g = t[k]
-            const pct = total === 0 ? 0 : Math.round((g.cost / total) * 100)
-            return (
-              // hovering a row reveals the tokens of the group
-              <Box key={`${id}-${k}`} flexDirection="column">
-                <Text>
-                  <Text color={COLORS[k]}>■ </Text>
-                  {k} {fmtCost(g)} {pct}%
-                </Text>
-                <Box display="none" hover={{ display: 'flex' }}>
-                  <Text dimColor>
-                    {'  '}in {fmtTokens(g.input)} · out {fmtTokens(g.output)} · cache w {fmtTokens(g.cacheWrite)} · r {fmtTokens(g.cacheRead)}
-                  </Text>
-                </Box>
+          </Box>
+        )
+      }
+      const pct = Math.min(100, Math.max(0, win.pct))
+      const used = Math.round((cols * pct) / 100)
+      const hot = pct >= WARN ? 'red' : undefined
+      return (
+        // the meter shares a hover group with its cap line (a keyed Box drawn hidden cannot be a scope itself)
+        <Box key={`${id}-meter`} flexDirection="column" marginBottom={1} hover={{ scope: `${id}-hv` }}>
+          <Box flexDirection="row" justifyContent="space-between" width={cols}>
+            <Text bold color={hot}>{label}</Text>
+            <Text color={hot}>te queda {Math.round(100 - pct)} %</Text>
+          </Box>
+          <Box flexDirection="row" width={cols} height={2}>
+            {used > 0 && <Box key={`${id}-used`} width={used} backgroundColor={levelColor(pct)} />}
+            {cols - used > 0 && (
+              <Box flexDirection="column">
+                <Text dimColor>{'░'.repeat(cols - used)}</Text>
+                <Text dimColor>{'░'.repeat(cols - used)}</Text>
               </Box>
-            )
-          })}
+            )}
+          </Box>
+          {resetText !== '' && <Text dimColor>{resetText}</Text>}
+          {cap(spent, win) !== '' && (
+            <Box key={`${id}-cap`} display="none" hover={{ display: 'flex', scope: `${id}-hv` }}>
+              <Text dimColor>{cap(spent, win)}</Text>
+            </Box>
+          )}
         </Box>
+      )
+    }
+
+    // per-agent rows of one window; `other`: spend of other sessions
+    const agentRows = (id: string, t: Totals, other = 0) => {
+      const total = sumCost(t)
+      return (
+      <Box flexDirection="column" marginBottom={1}>
+        {other > 0 && (
+          <Text>
+            <Text color="white">■ </Text>
+            otras sesiones {fmtCost({ ...t.otros, cost: other, approx: false })}
+          </Text>
+        )}
+        {GROUPS.map(k => {
+          const g = t[k]
+          const pct = total === 0 ? 0 : Math.round((g.cost / total) * 100)
+          return (
+            // hovering a row reveals the tokens of the group
+            <Box key={`${id}-${k}`} flexDirection="column">
+              <Text>
+                <Text color={COLORS[k]}>■ </Text>
+                {k} {fmtCost(g)} {pct}%
+              </Text>
+              <Box display="none" hover={{ display: 'flex' }}>
+                <Text dimColor>
+                  {'  '}in {fmtTokens(g.input)} · out {fmtTokens(g.output)} · cache w {fmtTokens(g.cacheWrite)} · r {fmtTokens(g.cacheRead)}
+                </Text>
+              </Box>
+            </Box>
+          )
+        })}
+      </Box>
       )
     }
 
@@ -336,18 +355,31 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="column">
-        {bar('s', 'Sesión actual', liveNow, lim.five, lim.five ? otherFive : 0)}
-        {bar('w', day ? `Semana (se reinicia el ${day})` : 'Últimos 7 días', plus(w.base, liveNow, w.liveAtRefresh), lim.seven)}
-        {lim.seven && (
+        {meter('s', 'Sesión', sumCost(liveNow) + (lim.five ? otherFive : 0), lim.five, lim.five?.resetsAt ? `se reinicia en ${fmtReset(lim.five.resetsAt, now)}` : '')}
+        {meter('w', 'Semana', sumCost(weekT), lim.seven, day ? `se reinicia el ${day}` : '')}
+        <Box flexDirection="row" flexWrap="wrap">
+          <Button key="toggle-agents" label={open.agents ? '▾ Por agente' : '▸ Por agente'} onPress={() => update($, view, v => ({ ...v, agents: !v.agents }))} />
+          {lim.seven && (
+            <Button key="toggle-products" label={open.products ? '▾ Por producto' : '▸ Por producto'} onPress={() => update($, view, v => ({ ...v, products: !v.products }))} />
+          )}
+          <Button key="refresh" label={w.isBusy ? 'Actualizando…' : '↻ Actualizar'} onPress={() => later($)} />
+        </Box>
+        {open.agents && (
+          <Box flexDirection="column">
+            <Text bold>Sesión</Text>
+            {agentRows('s', liveNow, lim.five ? otherFive : 0)}
+            <Text bold>Semana</Text>
+            {agentRows('w', weekT)}
+          </Box>
+        )}
+        {lim.seven && open.products && (
           <Box flexDirection="column" marginBottom={1}>
-            <Text bold>Límite semanal por producto</Text>
             {product('pa', 'Cuenta (total)', account, 'cyan')}
             {product('pc', 'Claude Code (este PC) ≈', cc, 'magenta')}
             {product('pr', 'Resto ≈ (chats, Cowork, otros dispositivos)', rest, 'white')}
             {cc === null && <Text dimColor>se calcula comparando lo que gasta Claude Code con lo que sube tu % semanal</Text>}
           </Box>
         )}
-        <Button key="refresh" label={w.isBusy ? 'Actualizando…' : 'Actualizar'} onPress={() => later($)} />
         {w.error !== '' && <Text color="red">{w.error}</Text>}
       </Box>
     )
