@@ -20,6 +20,9 @@ Un panel lateral muestra el consumo de tokens con dos barras, «Sesión actual»
 ## MCP tia, robo y sw
 El plugin trae los servidores MCP `tia`, `robo` y `sw` ya compilados (`mcp/`). Solo Windows, con TIA Portal, el robot y SolidWorks instalados; Openness exige que el usuario esté en el grupo «Siemens TIA Openness».
 
+## superpowers (fork)
+`plugins/superpowers/` es un fork de [obra/superpowers](https://github.com/obra/superpowers) 7.0.2 (licencia MIT, en `plugins/superpowers/LICENSE`). Solo cambia `using-superpowers`, que el hook inyecta en cada sesión: el mismo criterio sin lenguaje de presión. Instálalo con `/plugin install superpowers@claude-skills` y desactiva el superpowers original (si llega sincronizado desde claude.ai, en sus ajustes de plugins): los dos a la vez duplican las skills y el hook.
+
 ## Instalación (en cualquier ordenador)
 Dentro de Claude Code:
 

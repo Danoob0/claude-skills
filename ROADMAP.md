@@ -17,6 +17,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
   - `agents/`: `explorador` (Haiku), `implementador` (Sonnet), `revisor` (Sonnet), `lider-proyecto` (Opus).
   - `hooks/` + `types/`: mod del panel de uso (`register.tsx`, `usage.ts`, precios en `prices.ts`, test `register.test.tsx`).
   - `mcp/`: binarios net48 de los MCP `tia`, `robo`, `sw` (sin `.pdb`), declarados en `plugin.json` con `${CLAUDE_PLUGIN_ROOT}`. Actualizar: recompilar en su proyecto de origen, copiar `bin\Release\net48` sin `.pdb` y subir la versión.
+  - `plugins/superpowers/`: fork de obra/superpowers 7.0.2 (MIT), segundo plugin del marketplace (D-27). Solo cambian `skills/using-superpowers/SKILL.md` y la línea `session_context` de `hooks/session-start`; LF obligatorio (`.gitattributes`).
   - `skills/`: `lider`, `map`, `scan` (patrones en `scan/references/patrones.md`), `ver-video` (script Node `ver-video/scripts/ver-video.mjs`).
 - Cómo usar: `/lider [objetivo]` activa el líder; `/map` y `/map check` mantienen este archivo; `/scan skills` audita extensiones; `/ver-video <ruta|URL>` ve vídeos; `/tokens` reabre el panel de uso. Probar el mod: `claude plugin validate .` y `claude plugin test .`.
 
@@ -45,13 +46,15 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 | D-22 | 2026-12-01 | Panel lateral de uso (mod en el plugin, v1.5.0): barras de sesión (en directo) y 7 días (.jsonl de todos los proyectos), por agente, en USD estimados con tabla fija; se abre al iniciar y con `/tokens` | Comprobar D-1 sin servicios externos | Tokens brutos; solo sesión; mod personal fuera del repo |
 | D-23 | 2026-12-02 | v1.6.0: barras escaladas al límite del plan (`rateLimits` five_hour/seven_day: % y reinicio), tope estimado ≈ gasto ÷ %, «otras sesiones» por id de sesión, semana desde el reinicio, alerta ≥ 80 % | La app da % y reinicio, no topes absolutos | Sin límite; tope fijo por plan; avisos sin color |
 | D-24 | 2026-12-02 | v1.6.0: barras semanales Cuenta (exacta) / Claude Code ≈ / Resto ≈ (chats, Cowork, otros); «$ por 1 %» calibrado con Δ% vs Δ$ en directo, en `$.store` | La API no desglosa por producto y chats/Cowork no dejan uso local | Leer la web de uso con la sesión del usuario; % a mano |
-| D-26 | 2026-12-19 | Delegar en el explorador solo lecturas amplias; el revisor, solo para cambios no triviales | Auditoría de prompts: en Opus 5.5 delegar unas pocas lecturas y revisar cada tarea con otro subagente multiplica coste y turnos | «SIEMPRE» delegar y revisar cada tarea (D-1, D-19) |
 | D-25 | 2026-12-02 | v1.7.0: MCP `tia`, `robo`, `sw` como binarios en `mcp/` del plugin (el usuario acepta que sean públicos) | PCs de clase: instalar el plugin y listo | Apuntar a una copia compilada por PC (variable de entorno); descargar de una release |
+| D-26 | 2026-12-19 | Delegar en el explorador solo lecturas amplias; el revisor, solo para cambios no triviales | Auditoría de prompts: en Opus 5.5 delegar unas pocas lecturas y revisar cada tarea con otro subagente multiplica coste y turnos | «SIEMPRE» delegar y revisar cada tarea (D-1, D-19) |
+| D-27 | 2026-12-19 | Fork de superpowers 7.0.2 en `plugins/superpowers/` (segundo plugin del marketplace) con `using-superpowers` y su hook sin lenguaje de presión; sustituye al sincronizado desde claude.ai | El texto inyectado en cada sesión («1% chance», «ABSOLUTELY MUST») hacía abrir skills sin necesidad; la copia sincronizada se sobrescribe | Editar la copia sincronizada; desactivar superpowers |
 
 ## Alternativas descartadas
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
+- [ ] Instalar `superpowers@claude-skills`, desactivar el superpowers sincronizado en los ajustes de plugins de claude.ai y comprobar en sesión nueva que el texto inyectado ya no lleva `EXTREMELY_IMPORTANT`.
 - [ ] Probar la v1.7.0 en un PC de clase (usuario en el grupo «Siemens TIA Openness»).
 - [ ] Comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
 - [ ] Añadir `author` y LICENSE (los pide `plugin validate` para el directorio).

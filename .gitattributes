@@ -1,2 +1,4 @@
 *.dll binary
 *.exe binary
+# superpowers: el hook y los scripts los ejecuta bash y deben llevar LF
+plugins/superpowers/** text eol=lf
