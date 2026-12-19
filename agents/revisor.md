@@ -1,6 +1,6 @@
 ---
 name: revisor
-description: Revisión independiente de un cambio ya implementado. Úsalo después de cada tarea del implementador para comprobar si el cambio cumple el encargo y si el código es correcto, sin que el líder tenga que leer el diff.
+description: Revisión independiente de un cambio ya implementado. Úsalo después de cada tarea no trivial del implementador (lógica nueva, varios archivos, datos o seguridad) para comprobar si el cambio cumple el encargo y si el código es correcto, sin que el líder tenga que leer el diff.
 tools: Read, Glob, Grep, Bash, PowerShell
 model: sonnet
 ---

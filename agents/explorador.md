@@ -1,6 +1,6 @@
 ---
 name: explorador
-description: Exploración y lectura de solo lectura. Úsalo para leer documentos y archivos, buscar código, mapear la estructura de un proyecto, resumir documentación o localizar dónde está algo. Úsalo SIEMPRE que la tarea sea leer o buscar, en lugar de que el modelo principal lea los archivos él mismo.
+description: Exploración y lectura de solo lectura. Úsalo para leer documentos y archivos, buscar código, mapear la estructura de un proyecto, resumir documentación o localizar dónde está algo. Compensa cuando la lectura es amplia (varios archivos, un proyecto entero, documentación larga); una búsqueda o dos o tres lecturas concretas se hacen directamente, porque el explorador empieza sin contexto y su informe hay que leerlo después.
 tools: Read, Glob, Grep, WebFetch, WebSearch
 model: haiku
 ---

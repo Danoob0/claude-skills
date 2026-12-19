@@ -7,7 +7,7 @@ Plugin de Claude Code que asigna cada tarea al modelo adecuado según su dificul
 |---|---|---|
 | `agents/explorador.md` | Haiku | Lectura y búsqueda; solo lectura |
 | `agents/implementador.md` | Sonnet | Implementa, verifica y responde con un estado (DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED) |
-| `agents/revisor.md` | Sonnet | Revisa cada tarea: cumple el encargo y hallazgos Crítico/Importante/Menor; solo lectura |
+| `agents/revisor.md` | Sonnet | Revisa las tareas no triviales: cumple el encargo y hallazgos Crítico/Importante/Menor; solo lectura |
 | `agents/lider-proyecto.md` | Opus | Divide, delega y decide con los veredictos del revisor |
 | `skills/lider/` | El de la sesión | `/lider`: activa en la sesión actual las reglas de `agents/lider-proyecto.md`; solo se activa si lo escribes tú |
 | `skills/map/` | — | `/map`: crea o actualiza `ROADMAP.md` y lo conecta al `CLAUDE.md` del proyecto |
