@@ -6,9 +6,9 @@ _Última actualización: 2026-12-20 · commit bb346fe_
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.9.0** (botón «Mejorar», D-28), publicada (commit 05522f9) e instalada en este PC (falta verla en sesión nueva). Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
+- Fase: desarrollo. Versión: **v1.9.1** (barra del panel corregida; incluye el botón «Mejorar», D-28), publicada; falta actualizarla en este PC y verla en la app. Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
 - Publicado: https://github.com/Danoob0/claude-skills (público, `main`).
-- En curso: probar los MCP en un PC de clase; ver la v1.9.0 en sesión nueva.
+- En curso: probar los MCP en un PC de clase; ver la v1.9.1 en la app.
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
@@ -57,7 +57,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
-- [ ] En sesión nueva, ver el panel v1.8.0 y el botón «Mejorar» en la app.
+- [ ] En sesión nueva, ver la barra del panel v1.9.1 (gris liso, sin saltos de línea) y el botón «Mejorar» en la app.
 - [ ] Comparar en `/tokens` el gasto del explorador y del revisor antes y después de D-26.
 - [ ] Probar la v1.7.1 en un PC de clase (usuario en el grupo «Siemens TIA Openness»).
 - [ ] Comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
@@ -78,6 +78,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - Probar un MCP stdio a mano: mantener stdin abierto unos segundos tras `initialize`; si se cierra al momento, el servidor sale sin contestar.
 - Un mod que no cargó no tiene `.claude-plugin/types/` y sus comandos no existen. Los archivos escritos por subagentes parecen no disparar la recarga en caliente (supuesto).
 - En la app de escritorio, Alt+letra abre el menú de la app y no llega al mod; con teclado español Ctrl+Alt+letra (= AltGr) solo llega a `prompt.edit` si escribe un carácter (Ctrl+Alt+E → €); si no escribe nada, no hay evento. Los stubs de test para llamadas en `$` (`prompt.read`, `model.complete`…) devuelven `{ value }`, y cada evento solo puede registrarse una vez por test.
+- En la app de escritorio los caracteres de relleno (`░`) no miden una celda y saltan de línea: dibujar las barras con `Box` y `backgroundColor`, no con texto. La terminal y los tests no lo detectan; hay que mirar la app.
 
 ## Historial
 - 2026-11: v1.1–v1.4 (D-1 a D-21): equipo, `/map`, `/scan`, `/lider` probado en sesión nueva, `ver-video` probada en local, YouTube y whisper.
@@ -88,6 +89,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - 2026-12-20: Panel de uso rediseñado (D-29), v1.8.0: medidores «te queda», secciones plegables. 2 tareas, revisor ✅ (un fallo corregido: `view` sin declarar en `types/`), 24/24 tests, `validate` pasa con los avisos de siempre.
 - 2026-12-20: Mod `mejorar-prompt` (D-28): 12/12 tests, revisor ✅ (1 Important + 2 subidos, arreglados); el botón funciona en la app; atajo de teclado descartado.
 - 2026-12-20: v1.9.0: `mejorar-prompt` integrado en el plugin (hooks en `register.tsx`, atoms `mejorarHasText`/`mejorarIsBusy`), 36/36 tests.
+- 2026-12-20: v1.9.1: la parte libre de los medidores pasa de `░` a una caja gris (se montaba sobre el texto en la app), 36/36 tests.
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.

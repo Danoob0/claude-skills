@@ -300,14 +300,9 @@ export const register: Register = on => {
             <Text bold color={hot}>{label}</Text>
             <Text color={hot}>te queda {Math.round(100 - pct)} %</Text>
           </Box>
-          <Box flexDirection="row" width={cols} height={2}>
+          {/* the free part is the track's own colour: "░" text is wider than a cell in the desktop app and wraps */}
+          <Box key={`${id}-track`} flexDirection="row" width={cols} height={2} backgroundColor="gray">
             {used > 0 && <Box key={`${id}-used`} width={used} backgroundColor={levelColor(pct)} />}
-            {cols - used > 0 && (
-              <Box flexDirection="column">
-                <Text dimColor>{'░'.repeat(cols - used)}</Text>
-                <Text dimColor>{'░'.repeat(cols - used)}</Text>
-              </Box>
-            )}
           </Box>
           {resetText !== '' && <Text dimColor>{resetText}</Text>}
           {cap(spent, win) !== '' && (
