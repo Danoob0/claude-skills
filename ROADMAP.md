@@ -6,9 +6,9 @@ _Última actualización: 2026-12-20 · commit bb346fe_
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.9.0** (botón «Mejorar», D-28), en commit; v1.8.0 (panel, D-29) publicada. Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
+- Fase: desarrollo. Versión: **v1.9.0** (botón «Mejorar», D-28), publicada (commit 05522f9) e instalada en este PC (falta verla en sesión nueva). Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
 - Publicado: https://github.com/Danoob0/claude-skills (público, `main`).
-- En curso: probar los MCP en un PC de clase; publicar v1.9.0 y comprobarla instalada (quitar antes la copia de `mejorar-prompt` en dev-mods).
+- En curso: probar los MCP en un PC de clase; ver la v1.9.0 en sesión nueva.
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
@@ -51,16 +51,16 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 | D-27 | 2026-12-19 | Fork de superpowers 7.0.2 en `plugins/superpowers/` (segundo plugin del marketplace) con `using-superpowers` y su hook sin lenguaje de presión; sustituye al sincronizado desde claude.ai | El texto inyectado en cada sesión («1% chance», «ABSOLUTELY MUST») hacía abrir skills sin necesidad; la copia sincronizada se sobrescribe | Editar la copia sincronizada; desactivar superpowers |
 | D-28 | 2026-12-19 | Mod `mejorar-prompt`: botón «Mejorar» sobre la caja, sin atajo de teclado (Alt+E, Ctrl+Alt+R y Ctrl+Alt+W fallaron); Haiku reordena en Objetivo/Contexto/Resultado/Skills, marca `[falta: …]` y no envía. Se desarrolla en dev-mods y luego entra en el plugin | A los prompts les falta contexto y resultado y repiten; la E sola chocaría con escribir | Tecla E sola; Alt+E / Ctrl+Alt+letra; rellenar contexto leyendo el proyecto |
 | D-29 | 2026-12-20 | Panel de uso rediseñado: medidores Sesión/Semana con «te queda N %», barra de 2 filas en verde/ámbar/rojo (<60/<80/≥80 %) y reinicio; «▸ Por agente» y «▸ Por producto» plegados (estado en un `atom`); «$ de ≈$» al pasar el ratón. Solo cambia el dibujo de `register.tsx` | Ver de un vistazo cuánto queda; el panel estaba recargado | Barra pintada por agente (el color ya no avisaría); pestañas; mod nuevo desde cero (duplica datos y tests) |
+| D-30 | 2026-12-20 | Licencia MIT para el plugin, autor «Danoob» sin correo | La pide `plugin validate`; misma licencia que el fork de superpowers | Sin licencia; GPL |
 
 ## Alternativas descartadas
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
-- [ ] Publicar la v1.9.0 (push, `/plugin marketplace update`, `/plugin update`), quitar la copia de dev-mods y ver el panel v1.8.0 y el botón «Mejorar» en la app.
+- [ ] En sesión nueva, ver el panel v1.8.0 y el botón «Mejorar» en la app.
 - [ ] Comparar en `/tokens` el gasto del explorador y del revisor antes y después de D-26.
 - [ ] Probar la v1.7.1 en un PC de clase (usuario en el grupo «Siemens TIA Openness»).
 - [ ] Comprobar en sesión nueva `/ver-video` y el panel (`/tokens`, hover, «Actualizar»).
-- [ ] Añadir `author` y LICENSE (los pide `plugin validate` para el directorio).
 - [ ] Revisar `hooks/prices.ts` cuando cambien los precios.
 - [ ] Verificar que `/map` se autoactiva en un proyecto grande.
 - [ ] Decidir sobre OmniRoute, Graphify y Agent Skills (ver Preguntas abiertas).
