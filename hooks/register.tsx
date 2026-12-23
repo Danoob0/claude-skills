@@ -6,7 +6,7 @@ import {
   addUsage, emptyTotals, fmtCap, fmtCost, fmtReset, fmtTokens, GROUPS, groupOf, levelColor, MAX_POINTS, MIN_POINTS, nextPoint,
   perPctOf, plus, scanJsonl, sumCost, WARN, windowStarts,
 } from './usage'
-import { confirmSend, mejorar, track, volver } from './mejorar'
+import { mejorar, track, volver } from './mejorar'
 
 const PANE = 'uso-tokens'
 // mejorar-prompt: same refs as in mejorar.ts (the state scan wants each file's atoms declared in it).
@@ -206,16 +206,6 @@ export const register: Register = on => {
     await track($, e.text)
 
     return next(e)
-  })
-
-  on('prompt.submit', async ($, e, next) => {
-    if (await confirmSend($, e)) return next(e)
-
-    // The box was emptied by the submit: put the text back, or hand it over in the notice if that fails.
-    const { isFilled } = await $.prompt.fill({ text: e.text, mode: 'replace' })
-    const images = e.attachments?.length ? ' Vuelve a adjuntar las imágenes.' : ''
-
-    return { drop: (isFilled ? 'No enviado: tu texto sigue en la caja.' : `No enviado. Tu texto: ${e.text}`) + images }
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {

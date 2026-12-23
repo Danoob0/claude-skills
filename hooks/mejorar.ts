@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, PromptSubmitInput } from 'claude-code'
+import type { EngineInterface } from 'claude-code'
 
 import { buildSystem, cleanReply } from './mejorar-rewrite'
 
@@ -56,22 +56,7 @@ export async function volver($: EngineInterface) {
 
 export async function track($: EngineInterface, text: string) {
   const has = text.trim() !== ''
-  // A draft begun in an empty box is a new one. Not reset on emptying: a submit empties the box before its hook runs.
+  // A draft begun in an empty box is a new one.
   if (has && !(await read($, hasText))) await update($, original, () => null)
   await update($, hasText, () => has)
-}
-
-// Whether the prompt may go: improved ones, commands and what no person typed pass; the rest ask first.
-export async function confirmSend($: EngineInterface, e: PromptSubmitInput) {
-  const isTyped = ['composer', 'bridge', 'sdk', 'unclassified'].includes(e.origin.kind)
-  if (e.command || e.isMeta || !isTyped) return true
-  const mine = await read($, original)
-  await update($, original, () => null)
-  // Equal to the original: the improvement was undone.
-  if (mine !== null && mine !== e.text) return true
-  // `claude -p`: no one to ask.
-  if ((await $.session.surfaces()).length === 0) return true
-
-  const answer = await $.ui.ask('¿Enviar sin mejorar el prompt?', { options: ['Enviar así', 'No enviar'], header: 'Mejorar' }).catch(() => '')
-  return answer === 'Enviar así'
 }
