@@ -1,13 +1,12 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-12-23 · sobre el commit 52243c7_
+_Última actualización: 2026-12-23 · sobre el commit 11405ef_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Publicado en https://github.com/Danoob0/claude-skills (público, `main`): v1.10.0 y `superpowers` 7.0.2-claude-skills.1.
-- En la rama `ajustes-opus-5.6`, sin publicar: v1.11.0 y `superpowers` 7.1.0-claude-skills.1 (D-32 a D-35).
+- Publicado en https://github.com/Danoob0/claude-skills (público, `main`): v1.11.0 y `superpowers` 7.1.0-claude-skills.1 (D-32 a D-35).
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter; mods en TSX. Windows 11 + PowerShell.
@@ -40,7 +39,6 @@ Tabla completa hasta D-31, con motivos y alternativas: [ROADMAP-archivo.md](ROAD
 | D-35 | 2026-12-23 | Si ROADMAP y código se contradicen, manda el código; lo antiguo va a `ROADMAP-archivo.md` | 13 KB en cada sesión | Solo resumir |
 
 ## Próximos pasos
-- [ ] Pasar `claude plugin test .` en el PC, revisar la rama y publicarla.
 - [ ] Ver en la app el panel, «Mejorar» y «Volver a mi texto».
 - [ ] Comparar en `/tokens` el gasto antes y después de D-26 y D-34.
 - [ ] Probar los MCP en un PC de clase (grupo «Siemens TIA Openness»).
