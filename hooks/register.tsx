@@ -6,12 +6,13 @@ import {
   addUsage, emptyTotals, fmtCap, fmtCost, fmtReset, fmtTokens, GROUPS, groupOf, levelColor, MAX_POINTS, MIN_POINTS, nextPoint,
   perPctOf, plus, scanJsonl, sumCost, WARN, windowStarts,
 } from './usage'
-import { mejorar, track } from './mejorar'
+import { confirmSend, mejorar, track, volver } from './mejorar'
 
 const PANE = 'uso-tokens'
 // mejorar-prompt: same refs as in mejorar.ts (the state scan wants each file's atoms declared in it).
 const hasText = atom({ plugin: 'equipo-modelos', key: 'mejorarHasText' } as const, false)
 const isBusy = atom({ plugin: 'equipo-modelos', key: 'mejorarIsBusy' } as const, false)
+const original = atom({ plugin: 'equipo-modelos', key: 'mejorarOriginal' } as const, null)
 const CHUNK = 3 * 1024 * 1024 // under fs.read's 4 MiB cap
 // Change the tag when the stored fields change.
 const live = atom({ plugin: 'equipo-modelos', key: 'live' } as const, emptyTotals(), { shape: 'live-1' })
@@ -207,6 +208,16 @@ export const register: Register = on => {
     return next(e)
   })
 
+  on('prompt.submit', async ($, e, next) => {
+    if (await confirmSend($, e)) return next(e)
+
+    // The box was emptied by the submit: put the text back, or hand it over in the notice if that fails.
+    const { isFilled } = await $.prompt.fill({ text: e.text, mode: 'replace' })
+    const images = e.attachments?.length ? ' Vuelve a adjuntar las imágenes.' : ''
+
+    return { drop: (isFilled ? 'No enviado: tu texto sigue en la caja.' : `No enviado. Tu texto: ${e.text}`) + images }
+  })
+
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey || !(await read($, hasText))) return next(e)
 
@@ -216,6 +227,7 @@ export const register: Register = on => {
     return (
       <Box>
         <Button key="mejorar" label={busy ? 'Mejorando…' : '✨ Mejorar'} onPress={() => mejorar($)} />
+        {(await read($, original)) !== null && <Button key="volver" label="↩ Volver a mi texto" onPress={() => volver($)} />}
       </Box>
     )
   })

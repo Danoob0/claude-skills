@@ -43,6 +43,6 @@ export type Limits = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'equipo-modelos': { live: Shaped<Totals>; week: Shaped<Week>; limits: Shaped<Limits>; view: Shaped<{ agents: boolean; products: boolean }>; mejorarHasText: boolean; mejorarIsBusy: boolean }
+    'equipo-modelos': { live: Shaped<Totals>; week: Shaped<Week>; limits: Shaped<Limits>; view: Shaped<{ agents: boolean; products: boolean }>; mejorarHasText: boolean; mejorarIsBusy: boolean; mejorarOriginal: string | null }
   }
 }

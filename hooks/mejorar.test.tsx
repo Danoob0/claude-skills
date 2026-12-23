@@ -4,7 +4,7 @@ import { expect, test } from 'claude-code/testing'
 const BAND = { plugin: 'equipo-modelos', component: 'AbovePrompt', props: { hasSurvey: false } as any } as const
 const SURFACES = ['terminal', 'desktop'] as const
 
-type Stubs = { draft: string; reply: string | null; calls: any[]; filled: string[]; toasts: string[]; onModel?: () => void; usageThrows?: boolean; fillRefuses?: boolean }
+type Stubs = { draft: string; reply: string | null; calls: any[]; filled: string[]; toasts: string[]; onModel?: () => void; usageThrows?: boolean; fillRefuses?: boolean; answer?: string; asked?: number; sent?: string[]; surfaces?: string[] }
 
 // shortcut: stubs typed loosely (`as any`) because SessionUsage and ModelCompleteResult are large; fine for tests.
 function stub(on: any, s: Stubs) {
@@ -24,6 +24,16 @@ function stub(on: any, s: Stubs) {
     if (s.fillRefuses) return { isFilled: false, text: s.draft, cursor: 0 }
     s.filled.push(e.text)
     return { isFilled: true, text: e.text, cursor: e.text.length }
+  })
+  on('session.surfaces', () => ({ value: s.surfaces ?? ['desktop'] }))
+  on('tool.call', { tool: 'AskUserQuestion' }, (_: unknown, e: any) => {
+    s.asked = (s.asked ?? 0) + 1
+    if (s.answer === undefined) return { deny: 'dismissed' }
+    return { result: { questions: e.questions, answers: { [e.questions[0].question]: s.answer } } }
+  })
+  on('prompt.submit', (_: unknown, e: any) => {
+    ;(s.sent ??= []).push(e.text)
+    return { text: e.text }
   })
   on('ui.toast', (_: unknown, e: any) => {
     s.toasts.push(e.text)
@@ -146,4 +156,92 @@ test('ningún atajo de teclado llama al modelo', async ($, on) => {
   }
   await settle()
   expect(s.calls.length).toBe(0)
+})
+
+const submit = ($: any, text: string, more: object = {}) =>
+  $.prompt.submit({ text, wait: false, origin: { kind: 'composer' }, ...more })
+
+test('volver recupera el texto original, aunque se mejore dos veces', async ($, on) => {
+  const s = fresh('mi texto', 'Objetivo: x')
+  stub(on, s)
+  await seed($, 'mi texto')
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect(await ui.find({ key: 'volver' })).toBeUndefined()
+  await ui.press({ key: 'mejorar' })
+  s.draft = 'Objetivo: x'
+  await ui.press({ key: 'mejorar' })
+  await ui.press({ key: 'volver' })
+  expect(s.filled[2]).toBe('mi texto')
+  expect(await ui.find({ key: 'volver' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('enviar sin mejorar pregunta: enviar así lo envía', async ($, on) => {
+  const s = { ...fresh('hola'), answer: 'Enviar así' }
+  stub(on, s)
+  await submit($, 'hola')
+  expect(s.asked).toBe(1)
+  expect(s.sent).toEqual(['hola'])
+})
+
+test('no enviar o cerrar el aviso devuelve el texto a la caja', async ($, on) => {
+  const s: Stubs = fresh('hola')
+  stub(on, s)
+  for (const answer of ['No enviar', undefined]) {
+    Object.assign(s, { answer, filled: [] })
+    const r = await submit($, 'hola')
+    expect(r.drop).toBeDefined()
+    expect(s.filled).toEqual(['hola'])
+  }
+  s.fillRefuses = true
+  expect((await submit($, 'hola')).drop).toContain('hola')
+  expect(s.sent).toBeUndefined()
+})
+
+test('mejorado se envía sin preguntar; el siguiente vuelve a preguntar', async ($, on) => {
+  const s = { ...fresh('hola'), answer: 'Enviar así' }
+  stub(on, s)
+  await seed($, 'hola')
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await ui.press({ key: 'mejorar' })
+  await submit($, 'Objetivo: x')
+  expect(s.asked).toBeUndefined()
+  await submit($, 'otro')
+  expect(s.asked).toBe(1)
+  await ui.unmount()
+})
+
+test('mejorar, vaciar la caja y escribir otra cosa vuelve a preguntar', async ($, on) => {
+  const s = { ...fresh('hola'), answer: 'Enviar así' }
+  stub(on, s)
+  await seed($, 'hola')
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await ui.press({ key: 'mejorar' })
+  await seed($, '')
+  await seed($, 'otro')
+  await submit($, 'otro')
+  expect(s.asked).toBe(1)
+  await ui.unmount()
+})
+
+test('deshacer la mejora y enviar el original pregunta', async ($, on) => {
+  const s = { ...fresh('hola'), answer: 'Enviar así' }
+  stub(on, s)
+  await seed($, 'hola')
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await ui.press({ key: 'mejorar' })
+  await submit($, 'hola')
+  expect(s.asked).toBe(1)
+  await ui.unmount()
+})
+
+test('no pregunta en comandos, avisos automáticos ni sin pantalla', async ($, on) => {
+  const s: Stubs = fresh('')
+  stub(on, s)
+  await submit($, '/map', { command: { name: 'map', args: '' } })
+  await submit($, 'aviso', { origin: { kind: 'task-notification' } })
+  s.surfaces = []
+  await submit($, 'script', { origin: { kind: 'sdk' } })
+  expect(s.asked).toBeUndefined()
+  expect(s.sent?.length).toBe(3)
 })

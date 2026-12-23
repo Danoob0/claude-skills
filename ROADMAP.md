@@ -1,14 +1,14 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-12-20 · commit bb346fe_
+_Última actualización: 2026-12-23 · commit 1280f97 + v1.10.0_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado según su dificultad y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Fase: desarrollo. Versión: **v1.9.1** (barra del panel corregida; incluye el botón «Mejorar», D-28), publicada; falta actualizarla en este PC y verla en la app. Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
+- Fase: desarrollo. Versión: **v1.10.0** (volver al texto y aviso al enviar sin mejorar, D-31), publicada e instalada en este PC; falta verla en la app. Segundo plugin: `superpowers` 7.0.2-claude-skills.1 (D-27), instalado y comprobado en sesión nueva.
 - Publicado: https://github.com/Danoob0/claude-skills (público, `main`).
-- En curso: probar los MCP en un PC de clase; ver la v1.9.1 en la app.
+- En curso: probar los MCP en un PC de clase; ver la v1.10.0 en la app.
 
 ## Contexto técnico
 - Stack: Markdown con frontmatter (agentes y skills de Claude Code). Windows 11 + PowerShell.
@@ -52,11 +52,13 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 | D-28 | 2026-12-19 | Mod `mejorar-prompt`: botón «Mejorar» sobre la caja, sin atajo de teclado (Alt+E, Ctrl+Alt+R y Ctrl+Alt+W fallaron); Haiku reordena en Objetivo/Contexto/Resultado/Skills, marca `[falta: …]` y no envía. Se desarrolla en dev-mods y luego entra en el plugin | A los prompts les falta contexto y resultado y repiten; la E sola chocaría con escribir | Tecla E sola; Alt+E / Ctrl+Alt+letra; rellenar contexto leyendo el proyecto |
 | D-29 | 2026-12-20 | Panel de uso rediseñado: medidores Sesión/Semana con «te queda N %», barra de 2 filas en verde/ámbar/rojo (<60/<80/≥80 %) y reinicio; «▸ Por agente» y «▸ Por producto» plegados (estado en un `atom`); «$ de ≈$» al pasar el ratón. Solo cambia el dibujo de `register.tsx` | Ver de un vistazo cuánto queda; el panel estaba recargado | Barra pintada por agente (el color ya no avisaría); pestañas; mod nuevo desde cero (duplica datos y tests) |
 | D-30 | 2026-12-20 | Licencia MIT para el plugin, autor «Danoob» sin correo | La pide `plugin validate`; misma licencia que el fork de superpowers | Sin licencia; GPL |
+| D-31 | 2026-12-21 | v1.10.0: botón «↩ Volver a mi texto» y aviso al enviar sin mejorar («Enviar así» / «No enviar»); no pregunta con comandos `/`, avisos automáticos ni `claude -p` | No enviar por error un prompt sin mejorar | Preguntar siempre, también tras mejorar |
 
 ## Alternativas descartadas
 - Agentes y skills en el chat de claude.ai: no existen allí; solo en Claude Code.
 
 ## Próximos pasos
+- [ ] En sesión nueva, probar la v1.10.0 en la app: «Volver a mi texto», el aviso al enviar y que «No enviar» deja el texto en la caja.
 - [ ] En sesión nueva, ver la barra del panel v1.9.1 (gris liso, sin saltos de línea) y el botón «Mejorar» en la app.
 - [ ] Comparar en `/tokens` el gasto del explorador y del revisor antes y después de D-26.
 - [ ] Probar la v1.7.1 en un PC de clase (usuario en el grupo «Siemens TIA Openness»).
@@ -90,6 +92,7 @@ Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuad
 - 2026-12-20: Mod `mejorar-prompt` (D-28): 12/12 tests, revisor ✅ (1 Important + 2 subidos, arreglados); el botón funciona en la app; atajo de teclado descartado.
 - 2026-12-20: v1.9.0: `mejorar-prompt` integrado en el plugin (hooks en `register.tsx`, atoms `mejorarHasText`/`mejorarIsBusy`), 36/36 tests.
 - 2026-12-20: v1.9.1: la parte libre de los medidores pasa de `░` a una caja gris (se montaba sobre el texto en la app), 36/36 tests.
+- 2026-12-21: v1.10.0 (D-31): volver al texto original y aviso al enviar sin mejorar, 43/43 tests; sin ver en la app.
 
 ## Archivo
 - D-4 (agentes en `~/.claude/agents/`) y D-6 (sin copia de proyecto): sustituidas por D-7 y D-9.
