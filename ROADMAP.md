@@ -1,12 +1,12 @@
 # ROADMAP — Claude Skills
 
-_Última actualización: 2026-12-23 · sobre el commit 1280f97_
+_Última actualización: 2026-12-23 · sobre el commit 52243c7_
 
 ## Objetivo
 Plugin de Claude Code (`equipo-modelos`) que asigna cada tarea al modelo adecuado y lleva el seguimiento de cada proyecto con poco gasto de tokens.
 
 ## Estado actual
-- Publicado en https://github.com/Danoob0/claude-skills (público, `main`): v1.9.1 y `superpowers` 7.0.2-claude-skills.1.
+- Publicado en https://github.com/Danoob0/claude-skills (público, `main`): v1.10.0 y `superpowers` 7.0.2-claude-skills.1.
 - En la rama `ajustes-opus-5.6`, sin publicar: v1.11.0 y `superpowers` 7.1.0-claude-skills.1 (D-32 a D-35).
 
 ## Contexto técnico
