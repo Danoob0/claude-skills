@@ -6,10 +6,10 @@ argument-hint: "[check | nota opcional: decisión o novedad a registrar]"
 
 # /map: ROADMAP del proyecto
 
-El objetivo es **ahorrar tiempo y tokens**: ROADMAP.md es la memoria del proyecto. En cada sesión se lee ese archivo en lugar de volver a explorar el código y la documentación.
+El objetivo es **ahorrar tiempo y tokens**: ROADMAP.md es la memoria del proyecto. En cada sesión se lee ese archivo antes de explorar, para no repasar el proyecto entero.
 
 ## Regla principal
-- **Si ROADMAP.md existe, es la fuente de verdad.** Léelo primero y no vuelvas a explorar el proyecto para reconstruir el contexto. Abre otros archivos solo si la tarea lo exige y el ROADMAP no lo responde.
+- **Si ROADMAP.md existe, léelo primero.** Es la referencia para las decisiones y su porqué, y evita explorar el proyecto entero para reconstruir el contexto. **Para lo que hace el código, manda el código**: antes de cambiar algo, abre los archivos afectados, y si contradicen al ROADMAP, corrige el ROADMAP.
 - **Mantenlo al día.** Cada decisión tomada, alternativa evaluada o descartada, cambio de alcance o hito completado se apunta en cuanto ocurre, no al final.
 
 ## Ubicación
@@ -51,7 +51,7 @@ Para que se cargue en cada sesión sin tener que pedirlo, el `CLAUDE.md` de la r
 ## Roadmap
 @ROADMAP.md
 
-- Lee ROADMAP.md antes de explorar el proyecto; no reconstruyas el contexto desde el código si el roadmap ya lo responde.
+- Lee ROADMAP.md antes de explorar el proyecto. Si contradice al código, manda el código: corrige el roadmap.
 - Actualiza ROADMAP.md (skill /map) cada vez que se tome, cambie o descarte una decisión, o se complete un hito.
 ```
 
@@ -97,7 +97,7 @@ _Última actualización: AAAA-MM-DD · commit <hash corto>_
 ```
 
 ## Mantenerlo barato y seguro
-- **Límite: ~6 KB** (se carga en cada sesión; mídelo en bytes, no en líneas). Si crece más, resume las entradas antiguas del **Historial** en una sola línea por mes y mueve las decisiones sustituidas a una sección **Archivo** al final, condensadas.
+- **Límite: ~6 KB** (se carga en cada sesión; mídelo en bytes, no en líneas). Si crece más, resume las entradas antiguas del **Historial** en una sola línea por mes y mueve las decisiones sustituidas o ya asentadas a `ROADMAP-archivo.md`, que no se carga en cada sesión; deja en ROADMAP.md un enlace normal, sin `@`.
 - Cada celda de la tabla de decisiones es una frase corta. El detalle está en el código o en git, no aquí.
 - Escribe frases cortas y concretas, sin volcar código ni texto copiado de los documentos.
 - **Privacidad:** si el repositorio tiene un remoto público (`git remote -v`, y `gh repo view --json visibility` si está disponible), no escribas rutas locales del PC, nombres de usuario, correos ni nombres de proyectos privados. Usa rutas genéricas (`~/.claude/...`, `%LOCALAPPDATA%\...`).
