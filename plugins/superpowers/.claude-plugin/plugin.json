@@ -1,7 +1,7 @@
 {
   "name": "superpowers",
-  "description": "Fork of obra/superpowers 7.0.2 with using-superpowers rewritten without pressure language. Core skills library for Claude Code: TDD, debugging, collaboration patterns, and proven techniques",
-  "version": "7.0.2-claude-skills.1",
+  "description": "Fork of obra/superpowers 7.1.0 with lighter rules for small changes and no pressure language in using-superpowers. Core skills library for Claude Code: TDD, debugging, collaboration patterns, and proven techniques",
+  "version": "7.1.0-claude-skills.1",
   "author": {
     "name": "Jesse Vincent",
     "email": "jesse@fsck.com"
