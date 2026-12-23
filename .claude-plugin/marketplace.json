@@ -8,13 +8,13 @@
       "name": "equipo-modelos",
       "source": "./",
       "description": "Agentes explorador (Haiku), implementador (Sonnet) y líder (Opus), más /map (ROADMAP del proyecto) y /scan skills (auditoría de seguridad), /ver-video, un panel de uso de tokens (/tokens) y un botón «Mejorar» que reescribe el prompt antes de enviarlo.",
-      "version": "1.10.0"
+      "version": "1.11.0"
     },
     {
       "name": "superpowers",
       "source": "./plugins/superpowers",
-      "description": "Fork de obra/superpowers 7.0.2 (MIT) con using-superpowers reescrito sin lenguaje de presión. Sustituye al superpowers sincronizado desde claude.ai: no los tengas activos a la vez.",
-      "version": "7.0.2-claude-skills.1"
+      "description": "Fork de obra/superpowers 7.1.0 (MIT) con reglas más ligeras para cambios pequeños y sin lenguaje de presión. Sustituye al superpowers sincronizado desde claude.ai: no los tengas activos a la vez.",
+      "version": "7.1.0-claude-skills.1"
     }
   ]
 }
